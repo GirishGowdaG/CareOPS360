@@ -1,0 +1,42 @@
+# Keep credentials and local configuration private.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+.databrickscfg
+.databricks/
+secrets/
+credentials*.json
+
+# Keep source exports, local state, and model artefacts out of version control.
+/data/
+/datasets/
+/exports/
+/volumes/
+/mlruns/
+/mlartifacts/
+/models/
+*.parquet
+*.db
+*.sqlite*
+*.dump
+*.log
+*.zip
+
+# Development and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+node_modules/
+.next/
+dist/
+.DS_Store
+Thumbs.db
+*.drawio.bkp
+.~*
