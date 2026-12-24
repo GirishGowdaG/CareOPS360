@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>CareOps 360 | H01 admissions</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f6f7;color:#142f47;font:16px/1.5 system-ui,sans-serif}
+header{background:#142f47;color:#fff}
+header div,main{max-width:1100px;padding:18px 24px;margin:auto}
+header div,.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,42px);line-height:1.25;letter-spacing:-1px}h2{font-size:21px;margin-top:4px}
+main{padding-block:30px}main>p{margin:8px 0 18px}p,footer{font-size:15px;color:#456070}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin-bottom:18px}
+section{min-width:0;border:1px solid #d5e2e7;border-radius:16px;background:#fff;padding:23px}
+label,.tag{display:block;font-size:12px;letter-spacing:1px;font-weight:bold;color:#006759}
+button,select{background:#fff;border:1px solid #9fb6c0;border-radius:8px;cursor:pointer;font:600 14px/1.3 system-ui;padding:11px 13px;color:#16344b}
+button:enabled:hover{background:#e6f2f4}button:disabled{opacity:.48;cursor:default}
+#add,#merge{background:#006e62;color:white;border-color:#006e62}#add:enabled:hover,#merge:enabled:hover{background:#005549}
+select{width:100%;margin-top:8px;font-weight:500}
+#beds{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:15px 0}
+.bed{font-size:12px;font-weight:650;text-align:center;padding:10px 1px;border-radius:7px;background:#e1f5ed;color:#006958}
+.used{background:#e9eff5;color:#2d536d}.new{background:#175d93;color:white}
+svg{width:32px;height:22px;display:block;margin:0 auto 4px}
+#count{font-size:19px;font-weight:700;margin:8px 0}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+#alert,#log,#answer{margin-top:14px;background:#e3f5ef;padding:13px;font-size:14px;border-radius:9px}
+#alert.high{color:#962f25;background:#fde9e4}#log{background:#eaf2fc}#answer{background:#fff4df}
+table{border-collapse:collapse;width:100%;margin:10px 0 16px}
+th,td{text-align:left;border-bottom:1px solid #dbe5e8;font-size:14px;padding:8px 0;font-weight:500}
+td{text-align:right;font-weight:700;font-size:16px}
+tr:last-child{color:#175d93}
+#chart{height:136px;display:flex;align-items:flex-end;gap:4px;border-bottom:1px solid #b6c9cc}
+.bar{flex:1;text-align:center;color:#006759;font-size:12px;min-width:0}
+.bar i{display:block;background:#047c6c;border-radius:4px 4px 0 0}
+.bar:nth-child(n+8){color:#6747a0}.bar:nth-child(n+8) i{background:#7652b0}.bar:nth-child(8){margin-left:10px}
+.weeks{display:flex;justify-content:space-around;font-size:13px;font-weight:bold;margin:8px 0 16px}
+label{margin-top:16px;text-transform:uppercase}footer{font-size:13px}
+@media(max-width:780px){.grid{grid-template-columns:1fr}main{padding:16px}section{padding:16px}}
+</style>
+</head>
+<body>
+<header><div><b>CareOps 360</b><span>H01 &nbsp; / &nbsp; Synthetic hospital &nbsp; / &nbsp; v0.2</span></div></header>
+<main>
+<div class="row"><h1>One admission, two records</h1><button id="reset">Reset demo</button></div>
+<p>Admit a patient, replay the event, then load the daily file. Compare the bed count and the number of confirmed stays.</p>
+<div class="grid">
+<section>
+<span class="tag">01 &nbsp; LIVE EVENTS</span>
+<h2>Bed occupancy</h2>
+<div id="count" aria-live="polite"></div><div id="beds"></div>
+<div class="controls"><button id="add">Admit patient</button><button id="remove">Discharge patient</button><button id="repeat">Replay event</button></div>
+<div id="alert" role="status"></div>
+</section>
+<section>
+<span class="tag">02 &nbsp; DAILY RECONCILIATION</span>
+<h2>Count each stay once</h2>
+<p>The eight occupied beds at the start belong to earlier stays. Only new admissions count here.</p>
+<table>
+<tr><th>Admission messages with retries</th><td id="raw"></td></tr>
+<tr><th>Unique admission events</th><td id="unique"></td></tr>
+<tr><th>Matching daily CSV rows loaded</th><td id="rows"></td></tr>
+<tr><th>Confirmed admissions in Gold</th><td id="gold"></td></tr>
+</table>
+<button id="merge">Load daily file</button><div id="log" role="status"></div>
+</section>
+<section>
+<span class="tag">03 &nbsp; SEVEN-DAY FORECAST</span>
+<h2>How busy could next week be?</h2>
+<div id="chart"></div>
+<div class="weeks"><span>Previous Mon-Sun</span><span>Next Mon-Sun</span></div>
+<p>These fixed examples illustrate the planned forecast. The model will use confirmed daily admissions and compete against the previous week's counts.</p>
+</section>
+<section>
+<span class="tag">04 &nbsp; POLICY ASSISTANT</span>
+<h2>Where does the answer come from?</h2>
+<p>Compare an approved policy, a current figure and a question without supporting evidence.</p>
+<label for="q">H01 operations</label>
+<select id="q"><option value="policy">Who reviews capacity alerts?</option><option value="beds">How many beds are free now?</option><option value="unknown">What is the weekend visitor policy?</option></select>
+<div id="answer" role="status"></div>
+</section>
+</div>
+<footer>Offline simulation with fictional records and scripted answers. No live services, trained model or external connections.</footer>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const display = (id,value) => {get(id).textContent=String(value)};
+const admissions = [18,24,21,28,23,26,30,25,29,32,27,31,34,28];
+get('chart').innerHTML=admissions.map((n,i)=>'<div class="bar" title="'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i%7]+'">'+n+'<i style="height:'+n*3+'px"></i></div>').join('');
+let messages, stays, active, latest, gold, rows;
+function answer(){
+ const answers={
+  beds:(2-active.length)+' of 10 staffed beds are free at H01. Source – simulated database API.',
+  policy:'The duty operations manager reviews the capacity alert for the assigned hospital and records the acknowledgement in the operations log. Source – Capacity review guide v1.0, section 2.',
+  unknown:'I could not find an approved source for that.'
+ };
+ display('answer',answers[get('q').value]);
+}
+function refresh(msg){
+ const n=8+active.length;
+ display('count',n+' occupied · '+(10-n)+' available · '+n*10+'%');
+ const icon='<svg viewBox="0 0 36 23" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2v19m32-7v7M2 16h32M2 12h32v4M15 12V6h13q6 0 6 6"/><circle cx="8" cy="8" r="3"/></svg>';
+ get('beds').innerHTML=Array.from({length:10},(_,i)=>'<div class="bed '+(i<8?'used':i<n?'new':'')+'">'+icon+'B'+String(i+1).padStart(2,'0')+'<br>'+(i<n?'In use':'Free')+'</div>').join('');
+ display('raw',messages);display('unique',stays.size);display('rows',rows);display('gold',gold.size);
+ get('alert').className=n>8?'high':'';
+ display('alert',n>8?'High occupancy · Above 85%. One active alert.':'Below the example threshold of 85%. No active alert.');
+ get('add').disabled=n===10;get('remove').disabled=n===8;
+ get('repeat').disabled=!latest;get('merge').disabled=!stays.size;
+ display('log',msg);answer();
+}
+function reset(){
+ messages=rows=0;stays=new Set();active=[];latest=null;gold=new Set();
+ get('q').value='policy';refresh('Start by admitting one patient to B09.');
+}
+function receive(e){
+ if(e.type==='ADMIT'){
+  messages++;
+  if(stays.has(e.id))return refresh('Duplicate ignored. The admission already exists.');
+  stays.add(e.id);active.push(e.id);refresh(e.id+' admitted. Load the daily file to confirm this stay.');
+ }else{
+  if(!active.includes(e.id))return refresh('Duplicate discharge ignored.');
+  active.pop();refresh(e.id+' discharged. Its admission still counts in the daily total.');
+ }
+}
+get('add').onclick=()=>receive(latest={id:'ENC-'+String(9+stays.size).padStart(3,'0'),type:'ADMIT'});
+get('remove').onclick=()=>receive(latest={id:active.at(-1),type:'DISCHARGE'});
+get('repeat').onclick=()=>receive(latest);
+get('merge').onclick=()=>{
+ const before=gold.size,csv=[...stays];rows=csv.length;
+ for(const id of [...stays,...csv])gold.add('H01/'+id);
+ refresh(before===gold.size?'Same file, same count. No extra admissions.':'Matched '+2*rows+' records by hospital and encounter at version 1. Confirmed stays in Gold = '+gold.size+'.');
+};
+get('reset').onclick=reset;get('q').onchange=answer;reset();
+</script>
+</body>
+</html>

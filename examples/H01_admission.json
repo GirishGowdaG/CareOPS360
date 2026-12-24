@@ -1,0 +1,9 @@
+{
+  "event_id": "EV-H01-009-01",
+  "hospital_id": "H01",
+  "encounter_id": "ENC-009",
+  "event_type": "ADMIT",
+  "bed_id": "B09",
+  "source_version": 1,
+  "occurred_at": "2026-04-06T10:00:00+05:30"
+}
