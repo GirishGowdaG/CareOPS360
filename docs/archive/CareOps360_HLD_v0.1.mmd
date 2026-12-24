@@ -1,0 +1,75 @@
+%% CareOps 360 | Proposed architecture v0.1
+flowchart TB
+  subgraph section0["Source systems   /   Local"]
+    direction LR
+    source["Local sources<br/>Hospital systems<br/>Operational records"]
+    extractor["Python extraction<br/>Incremental updates<br/>Source watermark"]
+    manifest["Batch manifest<br/>File names, counts<br/>and source identifiers"]
+    upload["File upload<br/>Transfer raw files<br/>and the manifest"]
+    landing["Landing zone<br/>Unity Catalog Volumes<br/>Immutable source extracts"]
+  end
+  subgraph section1["Databricks Lakehouse"]
+    direction LR
+    jobs["Lakeflow Jobs<br/>Scheduling, orchestration<br/>and recovery"]
+    catalog["Unity Catalog<br/>Data governance and<br/>access control"]
+    auto["Auto Loader<br/>Incremental file ingestion<br/>or batch loading"]
+    bronze["Bronze<br/>Raw Delta, batch ID, source,<br/>file and ingestion time"]
+    silver["Silver<br/>Types, duplicates, MERGE<br/>and referential checks"]
+    views["Published views<br/>Approved analytical data<br/>for dashboards and APIs"]
+    gate["Quality gate<br/>Reconcile totals<br/>and validate outputs"]
+    gold["Gold<br/>Facts, dimensions,<br/>SCD Type 2 and data marts"]
+    quarantine["Quarantine<br/>Rejected records<br/>and rejection reasons"]
+  end
+  subgraph section2["Reporting and alerts"]
+    direction LR
+    dash["AI/BI dashboard<br/>Analytics and KPIs<br/>for managers"]
+    api["FastAPI<br/>Backend API<br/>for published views"]
+    ui["Next.js<br/>Frontend<br/>for hospital teams"]
+    decision["Decision engine<br/>Alerts, notifications<br/>and audit history"]
+  end
+  subgraph section3["Hospital teams"]
+    direction LR
+    managers["Management<br/>Review and action<br/>by hospital staff"]
+    operations["Operations teams<br/>Review and action<br/>by hospital staff"]
+    response["Alert recipients<br/>Review and action<br/>by hospital staff"]
+  end
+  source --> extractor
+  extractor --> manifest
+  manifest --> upload
+  upload --> landing
+  landing --> auto
+  auto --> bronze
+  bronze --> silver
+  gate --> views
+  silver -->|Invalid| quarantine
+  silver -->|Valid| gold
+  gold --> gate
+  views --> dash
+  views --> api
+  views --> decision
+  api --> ui
+  dash --> managers
+  ui --> operations
+  decision --> response
+  controls["GitHub     •     Version control and CI/CD"]
+  style source fill:#E0F6EF,stroke:#91A7BC,color:#142D48
+  style extractor fill:#FFFFFF,stroke:#91A7BC,color:#142D48
+  style manifest fill:#FFFFFF,stroke:#91A7BC,color:#142D48
+  style upload fill:#FFFFFF,stroke:#91A7BC,color:#142D48
+  style landing fill:#E0F6EF,stroke:#91A7BC,color:#142D48
+  style jobs fill:#E5EFFF,stroke:#91A7BC,color:#142D48
+  style catalog fill:#E5EFFF,stroke:#91A7BC,color:#142D48
+  style auto fill:#FFFFFF,stroke:#91A7BC,color:#142D48
+  style bronze fill:#FDEBDA,stroke:#91A7BC,color:#142D48
+  style silver fill:#E4EBF4,stroke:#91A7BC,color:#142D48
+  style views fill:#E0F6EF,stroke:#91A7BC,color:#142D48
+  style gate fill:#E5EFFF,stroke:#91A7BC,color:#142D48
+  style gold fill:#FFF3C9,stroke:#91A7BC,color:#142D48
+  style quarantine fill:#FFEEEB,stroke:#91A7BC,color:#142D48
+  style dash fill:#F1EBFF,stroke:#91A7BC,color:#142D48
+  style api fill:#FFFFFF,stroke:#91A7BC,color:#142D48
+  style ui fill:#FFFFFF,stroke:#91A7BC,color:#142D48
+  style decision fill:#F1EBFF,stroke:#91A7BC,color:#142D48
+  style managers fill:#FFF0D8,stroke:#91A7BC,color:#142D48
+  style operations fill:#FFF0D8,stroke:#91A7BC,color:#142D48
+  style response fill:#FFF0D8,stroke:#91A7BC,color:#142D48
