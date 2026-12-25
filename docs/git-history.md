@@ -26,11 +26,13 @@ A commit records author and committer times. The time GitHub received a push can
 
 ## Compare and recover
 
-After Step 0 has been tagged, use these commands to inspect the saved version and view changes since then.
+Compare the Step 0 review with the published v0.2 draft and open the older copy for reference.
 
 ```powershell
-git show step-00-v0.2:README.md
-git diff step-00-v0.2 HEAD -- docs/
+git show step-00-v0.2.1:README.md
+git log --oneline step-00-v0.2..step-00-v0.2.1
+git diff step-00-v0.2 step-00-v0.2.1 -- CareOps360_H01_demo.html tests/
+git diff step-00-v0.2:docs/CareOps360_CO-001_Requirements_v0.2.md step-00-v0.2.1:docs/CareOps360_CO-001_Requirements_v0.2.1.md
 git worktree add --detach ../CareOPS360-review step-00-v0.2
 ```
 
@@ -41,10 +43,10 @@ To recover one file, start with a clean working tree. Save any local edits first
 ```powershell
 git status --short
 git switch -c restore/readme
-git restore --source=step-00-v0.2 -- README.md
+git restore --source=step-00-v0.2.1 -- README.md
 git diff -- README.md
 git add -- README.md
-git commit -m "Restore README from Step 0"
+git commit -m "Restore README from Step 0 v0.2.1"
 git push -u origin restore/readme
 ```
 

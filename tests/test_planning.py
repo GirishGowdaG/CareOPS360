@@ -36,9 +36,9 @@ def broken_links(root):
 
 class PlanningTests(TestCase):
     def test_architecture_versions(self):
-        for version, expected in [('0.1', 18), ('0.2', 23)]:
+        for version, expected in [('0.1', 18), ('0.2', 23), ('0.2.1', 23)]:
             folder = ROOT / 'docs'
-            if version == '0.1':
+            if version != '0.2.1':
                 folder = folder / 'archive'
             drawio = folder / f'CareOps360_HLD_v{version}.drawio'
             cells = ElementTree.parse(drawio).findall('.//mxCell')
@@ -69,11 +69,35 @@ class PlanningTests(TestCase):
         self.assertIn(json.dumps(values, separators=(',', ':')), demo)
 
     def test_requirements(self):
-        doc = ROOT / 'docs/CareOps360_CO-001_Requirements_v0.2.md'
+        doc = ROOT / 'docs/CareOps360_CO-001_Requirements_v0.2.1.md'
         text = doc.read_text(encoding='utf-8')
         self.assertEqual(re.findall(r'FR-\d+', text), [f'FR-{i:02}' for i in range(1, 27)])
         for prefix in ['fact_', 'dim_']:
             self.assertEqual(len(set(re.findall(prefix + r'[a-z_]+', text))), 7)
+
+    def test_version_mapping_and_api_coverage(self):
+        docs = ROOT / 'docs'
+        old = (docs / 'archive/CareOps360_CO-001_Requirements_v0.2.md').read_text(encoding='utf-8')
+        current = (docs / 'CareOps360_CO-001_Requirements_v0.2.1.md').read_text(encoding='utf-8')
+        mapping = (docs / 'CO-001_requirement_mapping_v0.2.1.md').read_text(encoding='utf-8')
+        pairs = re.findall(r'^\| (FR-\d+) \| (FR-\d+) \|', mapping, re.M)
+        self.assertEqual(pairs, list(zip(re.findall(r'FR-\d+', old), re.findall(r'FR-\d+', current))))
+        self.assertEqual(len(pairs), 26)
+        route_pattern = r'^\| ((?:GET|POST) /v1/[^ ]+) \|'
+        routes = re.findall(route_pattern, current, re.M)
+        self.assertEqual(len(routes), 12)
+        self.assertEqual(len(set(routes)), 12)
+        self.assertEqual(routes[:5], re.findall(route_pattern, old, re.M))
+
+    def test_corrected_business_definitions(self):
+        doc = ROOT / 'docs/CareOps360_CO-001_Requirements_v0.2.1.md'
+        text = doc.read_text(encoding='utf-8').lower()
+        for phrase in ('median and p90 of order-to-completion time',
+                       'one signed item-location movement', 'daily inventory snapshots',
+                       'zero-stock item-location days / eligible item-location days',
+                       'one shared scikit-learn random forest', 'horizon as a feature',
+                       'extraction checkpoint', 'publication checkpoint'):
+            self.assertIn(phrase, text)
 
     def test_project_links(self):
         self.assertEqual(list(broken_links(ROOT)), [])

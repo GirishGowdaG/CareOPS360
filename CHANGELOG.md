@@ -2,11 +2,22 @@
 
 Dates use UTC and show when the work was recorded in Git. Earlier designs are reconstructions from the planning briefs. Original creation dates are unknown.
 
+## 2026-12-25 | Step 00 review (CO-001) | v0.2.1
+
+**Git tag** - `step-00-v0.2.1`
+
+- Corrected discharge and replay by tracking the bed assigned to each encounter. An additional admission can reuse the released bed without moving other patients.
+- Replaced copies of the live admission IDs with independent offline CSV samples. The demo checks six outcomes, quarantines malformed corrections and leaves current beds unchanged.
+- Made [CO-001 v0.2.1](docs/CareOps360_CO-001_Requirements_v0.2.1.md) authoritative. Updated the guide and architecture, and archived the former draft. Restored lab percentiles, inventory movements, daily stock-out grain and a shared forecasting model. Separated durable extraction progress from successful publication.
+- Added [an ID mapping](docs/CO-001_requirement_mapping_v0.2.1.md) for all 26 GitHub requirements. Seven of the twelve proposed API paths are new. The pre-reconstruction ID list and exact missing paths remain unavailable.
+- Updated Markdown checks to skip dependency and build trees. Tested the H01 UI, independent inputs, replay, ID and API coverage, diagram connectivity and the PDF guide.
+- Pending work includes actual environment checks, Kafka and Delta processing, deployment and measurement. No real hospital records are involved.
+
 ## 2026-12-24 | Step 00 (CO-001) | Planning draft v0.2
 
 **Git tag** - `step-00-v0.2`
 
-- Reconstructed [the Step 0 guide](pdf/CareOps360_Step_0_v0.2.pdf), [26 requirements](docs/CareOps360_CO-001_Requirements_v0.2.md) and the [v0.2 architecture](docs/CareOps360_HLD_v0.2.png) from the expanded brief. These files supersede the initial batch design.
+- Reconstructed [the Step 0 guide](pdf/archive/CareOps360_Step_0_v0.2.pdf), [26 requirements](docs/archive/CareOps360_CO-001_Requirements_v0.2.md) and the [v0.2 architecture](docs/archive/CareOps360_HLD_v0.2.png) from the expanded brief. These files supersede the initial batch design.
 - Added a live Kafka path, a daily reconciliation design, a seven-day forecast plan and an authorised policy assistant to the proposed architecture.
 - Included the H01 simulation and synthetic examples. Added Windows and Databricks inspection commands for the next step.
 - Verified the diagrams against the Mermaid edges, the sample inputs, the requirement IDs and the offline demo. Reviewed all ten rendered PDF pages. No production or cloud workload was tested.

@@ -8,24 +8,44 @@ Use the [commit timeline](https://github.com/GirishGowdaG/CareOPS360/commits/mai
 
 See [Working with Git](docs/git-history.md) for commands to compare versions, inspect a past snapshot and recover a file.
 
-## Step 0 | Planning draft v0.2
+## Step 0 | Corrected plan v0.2.1
 
-The project is in planning. The examples use synthetic data. The diagrams and planning files were reconstructed from the two project briefs. They may differ in wording or layout from earlier downloads.
+[CO-001 v0.2.1](docs/CareOps360_CO-001_Requirements_v0.2.1.md) is the authoritative plan. Use it for implementation. The [archived v0.2 draft](docs/archive/CareOps360_CO-001_Requirements_v0.2.md) is retained for comparison. All records are synthetic. No service or trained model is running.
 
-![Live, batch, forecasting and policy data flows](docs/CareOps360_HLD_v0.2.png)
+![Live, batch, forecasting and policy data flows](docs/CareOps360_HLD_v0.2.1.png)
 
 | Start here | What you can inspect |
 |---|---|
 | [Changelog](CHANGELOG.md) | Dates, completed work, checks and pending decisions |
-| [Step 0 guide](pdf/CareOps360_Step_0_v0.2.pdf) | Ten pages covering the design, worked examples, roadmap and environment checks |
-| [CO-001 requirements](docs/CareOps360_CO-001_Requirements_v0.2.md) | 26 proposed acceptance tests, warehouse grains and KPI definitions |
-| [Draw.io diagram](docs/CareOps360_HLD_v0.2.drawio) and [Mermaid](docs/CareOps360_HLD_v0.2.mmd) | Editable architecture and version-controlled diagram source |
+| [Step 0 guide](pdf/CareOps360_Step_0_v0.2.1.pdf) | Ten pages covering the design, worked examples, roadmap and environment checks |
+| [CO-001 requirements](docs/CareOps360_CO-001_Requirements_v0.2.1.md) | 26 proposed acceptance tests, warehouse grains and KPI definitions |
+| [Draw.io diagram](docs/CareOps360_HLD_v0.2.1.drawio) and [Mermaid](docs/CareOps360_HLD_v0.2.1.mmd) | Editable architecture and version-controlled diagram source |
+| [Requirement mapping](docs/CO-001_requirement_mapping_v0.2.1.md) | The 26 published IDs, changes to their meaning and outstanding source gaps |
 | [Initial v0.1 design](docs/archive/CareOps360_HLD_v0.1.png) | Earlier batch design for comparison |
 | [CO-003 readiness](checks/CO-003_readiness.md) | Next step, pending on the actual PC and Databricks workspace |
 
-## Try one admission
+## Reproduce the discharge check
 
-Download [the offline H01 simulation](CareOps360_H01_demo.html) and open it in a browser. Select **Admit patient**, **Replay event**, then **Load daily file**. Expect nine of ten occupied beds and one confirmed admission. Repeat the file load and discharge the patient. Eight beds are occupied and one admission remains in the daily total. The simulation uses scripted messages and fixed illustrations. No service or trained model is running.
+Open [the offline H01 simulation](CareOps360_H01_demo.html) in a browser.
+
+1. Click **Admit patient** twice. ENC-009 occupies B09 and ENC-010 occupies B10.
+2. Select **ENC-009** and click **Discharge patient**, then **Replay event**. B09 stays free, ENC-010 stays in B10 and occupancy remains 9/10.
+3. Choose **Two admissions** and **Check daily file**. Both historical admissions count once even though one patient has left.
+
+## Check the independent inputs
+
+The daily sample is a separate synthetic input. Use **Inspect sample rows** to view its contents. The button recalculates a preview for the selected sample. No preview changes beds or persists to a warehouse.
+
+| Start after Reset | Daily CSV sample | Expected check |
+|---|---|---|
+| Admit once | One admission | One confirmed stay |
+| Admit once | Empty file | Missing CSV row |
+| No admission | One admission | Missing live event |
+| Admit once | Correction | Version 2 at 09:55 replaces version 1 at 10:00 in the preview |
+| Admit once | Conflict | Same-version disagreement is quarantined |
+| Admit once and replay | Duplicate | Four raw deliveries across both sources yield one stay |
+
+The simulator covers sample admission comparisons. Implementing durable checkpoints, real Kafka ingestion and Delta MERGE remains scheduled for Steps 4 and 5.
 
 ## Verify the planning materials
 

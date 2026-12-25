@@ -1,6 +1,8 @@
-# CareOps 360 | CO-001 | Requirements v0.2
+# CareOps 360 | CO-001 | Requirements v0.2.1
 
-Hospital Operations and Revenue Intelligence Platform. Step 0 is a draft for a synthetic learning project. The 26 acceptance tests below are planned tests. The software has not been deployed.
+**Authoritative planning baseline for Step 0.** Use this document for development. It supersedes the [reconstructed GitHub v0.2 draft](archive/CareOps360_CO-001_Requirements_v0.2.md). The 26 acceptance tests describe planned behaviour. The application and its pipelines are not deployed.
+
+[Requirement ID mapping and change notes](CO-001_requirement_mapping_v0.2.1.md) · [Printable guide](../pdf/CareOps360_Step_0_v0.2.1.pdf) · [Offline demo](../CareOps360_H01_demo.html)
 
 ## 1. Business scope
 
@@ -14,8 +16,8 @@ Ten fictional hospitals in India need current bed availability, reconciled colle
 | Admissions and discharges | CSV | Reconcile each encounter with its live events |
 | Billing and payments | JSON | Invoice lines, allocations and settled payments |
 | Insurance claims | JSON | Claim status, insurer and decision date |
-| Laboratory | CSV | Orders, specimen receipts, due times and results |
-| Pharmacy | REST API | Item availability and reorder levels |
+| Laboratory | CSV | Order and completion times, due times and results |
+| Pharmacy | REST API | Item movements, locations and reorder levels |
 | Live activity | Apache Kafka | Admissions, transfers and discharges |
 | Operating procedures | Documents | Approved, versioned policies with access rules |
 
@@ -25,11 +27,11 @@ H01 starts with eight occupied beds out of ten. An admission raises the count to
 
 ## 2. Proposed architecture
 
-[Editable Draw.io](CareOps360_HLD_v0.2.drawio) · [Diagram preview](CareOps360_HLD_v0.2.png) · [Mermaid source](CareOps360_HLD_v0.2.mmd)
+[Editable Draw.io](CareOps360_HLD_v0.2.1.drawio) · [Diagram preview](CareOps360_HLD_v0.2.1.png) · [Mermaid source](CareOps360_HLD_v0.2.1.mmd)
 
 ### Local services
 
-Run synthetic Python Faker generators, Kafka, PostgreSQL, pgvector, Ollama, FastAPI and Next.js locally. Use Docker Engine and local scheduling. Keep the live path independent of a cloud batch run. Cache approved aggregate exports with timestamps when direct API access is unavailable.
+Run Faker, Kafka, PostgreSQL, pgvector, Ollama, FastAPI and Next.js locally with Docker Engine and a scheduler. Track active bed assignments per encounter. Keep live counts available during batch failures.
 
 ### Databricks Free Edition
 
@@ -46,7 +48,7 @@ Use VS Code, Git, GitHub, Pytest and GitHub Actions within free allowances. Test
 | ID | Required behaviour | Acceptance test |
 |---|---|---|
 | FR-01 | Generate synthetic admissions, transfers and discharges in Python and publish to Kafka. | Three events for one H01 stay use distinct IDs and one partition key. |
-| FR-02 | Store events and bed state in PostgreSQL before acknowledging offsets. | After a database commit, stop and replay. The log and current state agree. |
+| FR-02 | Store events and encounter-to-bed assignments before acknowledging offsets. | Discharge ENC-009 first. B09 is free. ENC-010 stays in B10 after replay. |
 | FR-03 | Deduplicate event IDs and flag conflicting copies. | Two identical deliveries change occupancy once. Altered copies go to review. |
 | FR-04 | Retain late events and apply versions within each stay. | A late version 1 admission cannot reopen a version 2 discharge. |
 | FR-05 | Refresh Next.js bed counts automatically through FastAPI. | With 8 of 10 occupied, one admission shows 9 occupied and 1 free. |
@@ -57,12 +59,12 @@ Use VS Code, Git, GitHub, Pytest and GitHub Actions within free allowances. Test
 | ID | Required behaviour | Acceptance test |
 |---|---|---|
 | FR-07 | Extract PostgreSQL, CSV, JSON, REST records and the event log. | A test manifest lists source, file and row count for all five input types. |
-| FR-08 | Keep immutable raw files and incremental watermarks. | Fail an upload. The previous cursor stays valid and no file is overwritten. |
+| FR-08 | Keep immutable files, a manifest and separate extraction and publication checkpoints. | Fail publication. Reuse staged files and retain the last published cursor. |
 | FR-09 | Keep source rows and provenance in Bronze Delta. | Trace a sampled row to file, source, batch ID and ingestion time. |
 | FR-10 | Validate schemas, types and foreign keys in Silver. | A bad date and unknown hospital receive rejection reasons and stay out of Gold. |
-| FR-11 | Reconcile versions by hospital and encounter with Delta MERGE. | One admission in Kafka and CSV yields one stay. A correction updates it. |
+| FR-11 | Reconcile independent events and CSV rows by hospital, encounter and version before MERGE. | Pass all six cases in section 5. Keep unresolved encounters out of the new release. |
 | FR-12 | Schedule recoverable jobs with checkpoints and run logs. | Interrupt after Bronze. A retry gives the same Gold counts and totals. |
-| FR-13 | Check counts and money before publishing a release. | A payment mismatch blocks release and leaves the prior views readable. |
+| FR-13 | Gate publication on control totals and quarantined exceptions. | A mismatch blocks the release. Prior views and the committed cursor stay intact. |
 
 ## 4. Reporting, predictions and access
 
@@ -70,9 +72,9 @@ Use VS Code, Git, GitHub, Pytest and GitHub Actions within free allowances. Test
 
 | ID | Required behaviour | Acceptance test |
 |---|---|---|
-| FR-14 | Build seven facts and seven dimensions at defined grains. | Enforce row uniqueness and preserve totals after payment allocation. |
+| FR-14 | Build seven facts and seven dimensions. Derive daily stock from movements. | Each movement affects one item-location balance once. No-movement days carry it forward. |
 | FR-15 | Use SCD Type 2 for changes that need history. | A department change creates two distinct validity periods. Each fact matches one. |
-| FR-16 | Filter six AI/BI metrics by date and hospital. | Recalculate six examples. A zero denominator returns unavailable. |
+| FR-16 | Report six KPI families by date and hospital, including median and P90 lab time. | Check section 6 examples. For ratios with zero denominators return unavailable. |
 | FR-17 | Detect payment mismatches, low stock and late tests. | Three exceptional fixtures alert. A normal fixture does not. |
 | FR-18 | Test delivery in Mailpit and keep alert history. | Acknowledge once and record actor, time and status. Repeating is harmless. |
 
@@ -81,7 +83,7 @@ Use VS Code, Git, GitHub, Pytest and GitHub Actions within free allowances. Test
 | ID | Required behaviour | Acceptance test |
 |---|---|---|
 | FR-19 | Build dated features using published admissions. | Changing future values cannot affect earlier lag, mean or weekday features. |
-| FR-20 | Compare random forest and previous-week MAE in MLflow. | Both scores use identical test dates. Log the cutoff, features and parameters. |
+| FR-20 | Fit one random forest with a horizon feature. Compare MAE with last week in MLflow. | One model scores all seven horizons. Log per-horizon and overall MAE on the same dates. |
 | FR-21 | Store seven daily predictions per site and run in Delta. | H01 has seven dates, non-negative values and a model version. Retry adds no rows. |
 
 ### Policy assistant and access
@@ -90,7 +92,7 @@ Use VS Code, Git, GitHub, Pytest and GitHub Actions within free allowances. Test
 |---|---|---|
 | FR-22 | Index approved versions with scope and section metadata. | Unapproved documents yield no chunks. Reindexing adds no duplicates. |
 | FR-23 | Embed locally with Ollama and store in pgvector. | The matching section is found using compatible query and document models. |
-| FR-24 | Apply hospital and role authorisation to APIs and retrieval. | H01-only users cannot see H02 text, citations, counts or forecasts. |
+| FR-24 | Apply hospital and role authorisation to data APIs and retrieval. | H01 users cannot read H02 data or approve its alerts. Test all 12 routes in section 8. |
 | FR-25 | Cite permitted evidence or state that it is missing. | Cite the guide, version and section. Decline unsupported policy requests. |
 | FR-26 | Route live figures to data APIs and policy questions to RAG. | Bed counts change without reindexing. A procedure question gets a citation. |
 
@@ -112,19 +114,30 @@ Use VS Code, Git, GitHub, Pytest and GitHub Actions within free allowances. Test
 }
 ```
 
-### Processing rules
+### Admission and discharge
 
-| Situation | Expected handling |
+Store the raw event before acknowledging its offset. Assign a free bed by hospital and encounter. Release only that encounter’s bed on discharge. Keep its admission history. At H01, admit ENC-009 to B09 and ENC-010 to B10. Discharge ENC-009 twice. B09 is free, B10 remains occupied and the census is 9/10.
+
+### Six reconciliation cases
+
+| Independent inputs | Expected action |
 |---|---|
-| Admission and replay | Commit the log and state atomically. Check the event ID before changing occupancy. B09 fills once and B10 stays free. |
-| Daily copy | Keep both raw records. Collapse compatible H01, ENC-009, version 1 inputs before MERGE. Count one encounter in Gold. |
-| Transfer and discharge | Move beds atomically without adding a stay. A later discharge releases the bed. Older messages cannot reverse it. |
-| Conflicting versions | Quarantine equal versions that disagree. Resolve version gaps using authoritative history before changing state. |
-| Interrupted delivery | Keep file checksums, source counts and cursor bounds. Advance extraction after a durable manifest. Publish separately after reconciliation. |
+| Event and matching CSV | Confirm one encounter for the hospital and encounter key. |
+| Event only | Flag a missing CSV row and hold the stay for review. |
+| CSV only | Investigate a missing event. Do not invent a live admission. |
+| Version 1 and valid version 2 | Use the higher authoritative version once. Preserve both inputs. |
+| Equal version, different values | Quarantine with source references and a reason. Never pick by arrival time. |
+| Duplicates on both sides | Collapse identical records per key and version. Replays leave totals unchanged. |
 
-### Timing and recovery
+### Replay and publication
 
-Store UTC instants and use Asia/Kolkata reporting days. On one clock measure emission to visible update for 100 valid unique events. Sort delays and require the 95th value to be at most five seconds. Count missing updates as failures. Document the load and verify final state after restart.
+Keep immutable inputs, checksums, counts and cursor bounds. Advance the extraction checkpoint only after the manifest is durable. Advance the committed source cursor and publication checkpoint only when the release succeeds. If a run fails, replay the staged range from the last publication and block later releases across gaps.
+
+Steps 4 and 5 will validate schemas, keys and source versions in Silver. Resolve conflicts before Delta MERGE. Update only when a validated version is newer. Check unique stays and money before releasing Gold. The demo previews one pair of inputs at a time and never publishes.
+
+### Timing
+
+Store UTC instants. Report in Asia/Kolkata. For 100 unique events, target at least 95 visible within five seconds of emission on a common clock. Include missed updates as failures.
 
 ## 6. Warehouse and KPI definitions
 
@@ -137,14 +150,18 @@ Store UTC instants and use Asia/Kolkata reporting days. On one clock measure emi
 | fact_payments | One payment transaction | Collections and refunds |
 | fact_claims | One claim and its current decision | Claims outcomes |
 | fact_lab_tests | One ordered test | Turnaround time |
-| fact_inventory | One item per hospital and snapshot | Stock availability |
+| fact_inventory | One signed item-location movement | Stock changes |
 | fact_bed_occupancy | One bed per hospital at a census | Capacity and occupancy |
 
 ### Seven shared dimensions
 
-dim_patient, dim_doctor, dim_hospital, dim_department, dim_item, dim_insurer and dim_date. Use start-inclusive and end-exclusive validity periods for historical changes. Keep payment allocations separate so joins cannot multiply payments. Add supporting event, alert, audit, prediction, document and run tables.
+dim_patient, dim_doctor, dim_hospital, dim_department, dim_item, dim_insurer and dim_date. Use start-inclusive, end-exclusive validity for changing dimensions. Keep payment allocations separate.
 
-### Proposed business definitions
+### Daily inventory snapshots
+
+Deduplicate movement IDs within each hospital and location. Add signed receipts, issues, transfers and adjustments to opening stock. Use one transfer leg per location. Derive one closing balance per hospital, item, location and local day. Carry forward known balances on days without movement. Flag missing or negative balances for review.
+
+### Six KPI families
 
 | KPI | Calculation | Example |
 |---|---|---|
@@ -152,10 +169,10 @@ dim_patient, dim_doctor, dim_hospital, dim_department, dim_item, dim_insurer and
 | Average stay | Completed stay hours / 24 / completed stays | 72 h / 24 / 2 = 1.5 days |
 | Collection rate | Net allocated payments / eligible billed amount | ₹800 / ₹1,000 = 80% |
 | Rejection rate | Rejected claims / decided claims | 2 / 10 = 20% |
-| Lab turnaround | Mean time from specimen receipt to verified result | (2 h + 4 h) / 2 = 3 h |
-| Stock-out rate | Zero-stock snapshots / eligible item snapshots | 3 / 60 = 5% |
+| Lab turnaround | Median and P90 of order-to-completion time | 1, 2, 3, 4, 5 h give 3 h and 4.6 h |
+| Stock-out rate | Zero-stock item-location days / eligible item-location days | 3 / 60 = 5% |
 
-Confirm census, refunds, billing cohorts, sampling intervals and thresholds with owners. Return unavailable for zero denominators. Audit each opening, notification, acknowledgement and resolution by hospital, rule and affected subject.
+Use completed tests only. Compute elapsed time per test from order to completion and use continuous percentiles with linear interpolation. Flag negative durations. For stocked items count each eligible item-location day once using its confirmed closing balance. Exclude unknowns and report their count. A zero denominator gives unavailable.
 
 ## 7. Seven days of demand
 
@@ -165,9 +182,11 @@ Confirm census, refunds, billing cohorts, sampling intervals and thresholds with
 
 Create a daily calendar for each hospital. Separate missing feeds from confirmed zero days. Use confirmed admissions, historical lags, past rolling means and the target weekday. Save the source release and cutoff for reproducibility.
 
-### Test future dates
+### One model, seven horizons
 
-Train one scikit-learn random forest regressor for each of seven horizons. Use only outcomes available by the training cutoff. Evaluate on later dates against the same weekday of the previous week. Never use future actuals as inputs.
+Train one shared scikit-learn random forest regressor. Each row represents a hospital, a forecast origin and a forecast horizon from 1 to 7 days. Include horizon as a feature and predict admissions on origin plus horizon. At inference, score seven rows with the same model version.
+
+The shared model pools evidence across lead times and simplifies tracking. Train only on outcomes known at the cutoff. Compute lags and rolling averages as of each origin. Test on later dates against the same weekday one week earlier. Log MAE by horizon as well as overall.
 
 ### Measure the difference
 
@@ -193,17 +212,26 @@ Clean approved text, split by section, record version and access scope, and crea
 
 Generate answers from the retrieved excerpts and cite the originating section. If unsupported, say “I could not find an approved source for that.” Never disclose a restricted title. Treat document text as data. Keep mixed policy and numerical answers separate.
 
-### Proposed FastAPI endpoints
+### Twelve proposed FastAPI routes
 
-| Route | Response or effect |
+Keep the five v0.2 routes. The seven additions below are proposed coverage because the earlier full endpoint list is unavailable. Scope data by authenticated hospital and role. Check alert ownership before acknowledgement. Never expose restricted document metadata.
+
+| Method and path | Response or effect |
 |---|---|
-| GET /v1/hospitals/{id}/beds | Staffed, occupied, available, as-of time and freshness |
-| GET /v1/hospitals/{id}/kpis | Released measures, dates and release ID |
-| GET /v1/hospitals/{id}/forecasts | Seven dates, values, cutoff and model version |
-| POST /v1/alerts/{id}/ack | Authorised actor and acknowledgement time |
-| POST /v1/assistant/query | Sourced answer, live result or insufficient evidence |
+| GET /v1/hospitals/{id}/beds | Live staffed, occupied and available beds with time and freshness |
+| GET /v1/hospitals/{id}/kpis | Released metrics with date filters and release ID |
+| GET /v1/hospitals/{id}/forecasts | Seven dates, predictions, cutoff and model version |
+| POST /v1/alerts/{id}/ack | Idempotent acknowledgement with actor and time |
+| POST /v1/assistant/query | Sourced policy answer, live result or insufficient evidence |
+| GET /v1/hospitals | Hospitals visible to the caller |
+| GET /v1/hospitals/{id}/admissions | Reconciled daily counts and length of stay |
+| GET /v1/hospitals/{id}/payments | Net collections, eligible charges and discrepancies |
+| GET /v1/hospitals/{id}/claims | Decision counts and rejection rate |
+| GET /v1/hospitals/{id}/labs | Median and P90 turnaround and overdue tests |
+| GET /v1/hospitals/{id}/inventory | Daily balances, low stock and item-location days |
+| GET /v1/hospitals/{id}/alerts | Open and resolved alerts with acknowledgement history |
 
-Ask for free beds before and after the admission. Expect two and then one with a fresh timestamp, without reindexing policies. Mark disconnected feeds stale.
+Test the live bed count before and after admission without reindexing documents. Mark disconnected feeds stale. Audit alert opening, delivery, acknowledgement and resolution.
 
 ## 9. Delivery roadmap
 
@@ -213,8 +241,8 @@ Ask for free beds before and after the admission. Expect two and then one with a
 | 01 | Environment and feasibility | Hardware, reusable versions, grants and unresolved constraints |
 | 02 | Project and repository | Python environment, container definitions and smoke tests in Git |
 | 03 | Data modelling | ER diagram, dictionary, contracts and small H01 samples |
-| 04 | Batch engineering | Incremental load, MERGE, quarantine and replay tests |
-| 05 | Streaming | Kafka, PostgreSQL and live dashboard latency under load |
+| 04 | Batch engineering | Test independent CSV and event inputs, MERGE, quarantine and both checkpoints |
+| 05 | Streaming | Kafka replay, discharge order, daily reconciliation and display latency |
 | 06 | Warehouse and BI | Seven facts, seven dimensions, six KPIs and four alert types |
 | 07 | Machine learning | Baseline comparison, MLflow run and seven forecasts per site |
 | 08 | Generative AI and RAG | Citation, abstention and cross-hospital permission tests |

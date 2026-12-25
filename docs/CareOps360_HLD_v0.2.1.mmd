@@ -1,0 +1,88 @@
+%% CareOps 360 | Proposed architecture v0.2.1
+flowchart TB
+  subgraph section0["Live bed occupancy   /   Local"]
+    direction LR
+    events["Python generator<br/>Synthetic admissions, transfers<br/>and discharges"]
+    kafka["Apache Kafka<br/>Producer and topic<br/>Hospital and encounter key"]
+    consumer["Python consumer<br/>Check event IDs, versions<br/>and late arrivals"]
+    postgres["PostgreSQL<br/>Event log, bed assignments<br/>and capacity alerts"]
+    liveui["FastAPI + Next.js<br/>Live census and alerts<br/>Staff acknowledgement"]
+  end
+  subgraph section1["Daily batch   /   Local to Databricks"]
+    direction LR
+    sources["Local sources<br/>PostgreSQL, CSV, JSON<br/>and pharmacy REST API"]
+    extract["Python extraction<br/>Stage event and CSV inputs<br/>Track extraction progress"]
+    landing["Unity Catalog Volumes<br/>Immutable raw files<br/>Batch or Auto Loader"]
+    bronze["Bronze<br/>Raw Delta rows, file name,<br/>ingestion time and batch ID"]
+    silver["Silver<br/>Validate and reconcile in<br/>PySpark, then MERGE"]
+    alert["Batch alerts<br/>Local API client<br/>Mailpit tests and audit log"]
+    report["Databricks AI/BI<br/>Six KPIs for management<br/>and operations teams"]
+    gate["Publication gate<br/>Check totals and publish<br/>Commit the source cursor"]
+    gold["Gold<br/>7 facts, 7 dimensions<br/>SCD Type 2 history"]
+    quarantine["Quarantine<br/>Rejected rows, reasons<br/>and source references"]
+  end
+  subgraph section2["Admission forecast   /   Databricks"]
+    direction LR
+    features["Gold history<br/>Admissions by hospital<br/>and date, lags and means"]
+    model["Scikit-learn<br/>One random forest<br/>Horizon as a feature"]
+    metrics["MLflow<br/>Track MAE against the<br/>previous-week baseline"]
+    predictions["Delta predictions<br/>Seven target dates<br/>Model version and cutoff"]
+    forecastui["Forecast view<br/>AI/BI demand outlook<br/>for staffing and beds"]
+  end
+  subgraph section3["Policy questions   /   Local"]
+    direction LR
+    docs["Approved policies<br/>Synthetic documents<br/>Version and access scope"]
+    chunks["Python + Ollama<br/>Clean and split text<br/>Embed each section locally"]
+    vectors["PostgreSQL + pgvector<br/>Store vectors, citations<br/>and access metadata"]
+    retrieve["Authorised retrieval<br/>Embed the question<br/>Filter by hospital and role"]
+    answer["Ollama + FastAPI<br/>Cite the policy in Next.js<br/>or say evidence is missing"]
+  end
+  events --> kafka
+  kafka --> consumer
+  consumer --> postgres
+  postgres --> liveui
+  sources --> extract
+  extract --> landing
+  landing --> bronze
+  bronze --> silver
+  postgres -->|Daily event export| extract
+  gate --> alert
+  gate --> report
+  silver -->|Invalid| quarantine
+  silver -->|Valid| gold
+  gold --> gate
+  gate -->|Published history| features
+  features --> model
+  model --> metrics
+  metrics --> predictions
+  predictions --> forecastui
+  docs --> chunks
+  chunks --> vectors
+  vectors --> retrieve
+  retrieve --> answer
+  controls["Local scheduling and Docker Engine     •     Lakeflow Jobs and Unity Catalog     •     GitHub Actions and Pytest"]
+  style events fill:#E0F6EF,stroke:#91A7BC,color:#142D48
+  style kafka fill:#FFFFFF,stroke:#91A7BC,color:#142D48
+  style consumer fill:#FFFFFF,stroke:#91A7BC,color:#142D48
+  style postgres fill:#FFFFFF,stroke:#91A7BC,color:#142D48
+  style liveui fill:#E0F6EF,stroke:#91A7BC,color:#142D48
+  style sources fill:#E5EFFF,stroke:#91A7BC,color:#142D48
+  style extract fill:#FFFFFF,stroke:#91A7BC,color:#142D48
+  style landing fill:#FFFFFF,stroke:#91A7BC,color:#142D48
+  style bronze fill:#FDEBDA,stroke:#91A7BC,color:#142D48
+  style silver fill:#E4EBF4,stroke:#91A7BC,color:#142D48
+  style alert fill:#E5EFFF,stroke:#91A7BC,color:#142D48
+  style report fill:#FFFFFF,stroke:#91A7BC,color:#142D48
+  style gate fill:#E5EFFF,stroke:#91A7BC,color:#142D48
+  style gold fill:#FFF3C9,stroke:#91A7BC,color:#142D48
+  style quarantine fill:#FFEEEB,stroke:#91A7BC,color:#142D48
+  style features fill:#F1EBFF,stroke:#91A7BC,color:#142D48
+  style model fill:#FFFFFF,stroke:#91A7BC,color:#142D48
+  style metrics fill:#FFFFFF,stroke:#91A7BC,color:#142D48
+  style predictions fill:#FFFFFF,stroke:#91A7BC,color:#142D48
+  style forecastui fill:#F1EBFF,stroke:#91A7BC,color:#142D48
+  style docs fill:#FFF0D8,stroke:#91A7BC,color:#142D48
+  style chunks fill:#FFFFFF,stroke:#91A7BC,color:#142D48
+  style vectors fill:#FFFFFF,stroke:#91A7BC,color:#142D48
+  style retrieve fill:#FFFFFF,stroke:#91A7BC,color:#142D48
+  style answer fill:#FFF0D8,stroke:#91A7BC,color:#142D48
