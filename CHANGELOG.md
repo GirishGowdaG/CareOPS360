@@ -2,6 +2,11 @@
 
 Dates use UTC and show when the work was recorded in Git. Earlier designs are reconstructions from the planning briefs. Original creation dates are unknown.
 
+## 2026-12-25 | Step 00 import (CO-001) | v0.2.1
+
+- Verified the bundle and fast-forwarded `main` from `dbd8c03` to `a8165bf`. Recorded the local update, test, commit and GitHub verification workflow in AGENTS.md.
+- All eight Python tests and the H01 demo checks passed, including all six reconciliation cases. CO-003 environment checks remain pending.
+
 ## 2026-12-25 | Step 00 review (CO-001) | v0.2.1
 
 **Git tag** - `step-00-v0.2.1`
