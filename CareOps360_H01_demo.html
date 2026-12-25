@@ -135,17 +135,30 @@ function readSample(name) {
   });
 }
 
+// Bound validation to this offline admission example. A newer row must still be valid.
+function validAdmission(row) {
+  return /^H\d{2}$/.test(row.hospital) && /^ENC-\d+$/.test(row.id)
+    && demoBeds.includes(row.bed) && row.status === 'ADMITTED'
+    && Number.isSafeInteger(row.version) && row.version > 0
+    && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:Z|[+-]\d\d:\d\d)$/.test(row.time)
+    && Number.isFinite(Date.parse(row.time));
+}
+
 // Compare admission facts only, never discharge messages or current bed occupancy.
 function reconcile(events, csv) {
   const groups = new Map();
   for (const [source, records] of [['event', events], ['csv', csv]]) {
     for (const row of records) {
       const key = row.hospital + '/' + row.id;
-      if (!groups.has(key)) groups.set(key, {sources:new Set(), versions:new Map(), conflict:false});
+      if (!groups.has(key)) groups.set(key, {sources:new Set(), versions:new Map(), conflict:false, invalid:false});
       const group = groups.get(key);
       group.sources.add(source);
+      if (!validAdmission(row)) {
+        group.invalid = true;
+        continue;
+      }
       const prior = group.versions.get(row.version);
-      if (prior && (prior.bed !== row.bed || prior.time !== row.time || prior.status !== row.status)) {
+      if (prior && (prior.bed !== row.bed || Date.parse(prior.time) !== Date.parse(row.time))) {
         group.conflict = true;
       }
       group.versions.set(row.version, row);
@@ -153,8 +166,10 @@ function reconcile(events, csv) {
   }
   const confirmed = new Map();
   const findings = [];
-  for (const [key, {sources, versions, conflict}] of groups) {
-    if (conflict) {
+  for (const [key, {sources, versions, conflict, invalid}] of groups) {
+    if (invalid) {
+      findings.push(key + ' · Quarantined. Invalid admission data.');
+    } else if (conflict) {
       findings.push(key + ' · Quarantined. Same version, different values.');
     } else if (!sources.has('event')) {
       findings.push(key + ' · Missing live event. Investigate the CSV admission.');

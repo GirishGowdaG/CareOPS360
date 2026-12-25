@@ -96,4 +96,11 @@ assert.equal(run([v1,v2],[v1]).confirmed.get('H01/ENC-009').version,2);
 assert.equal(run([v1],[v2,v1]).confirmed.get('H01/ENC-009').time,v2.time);
 assert.equal(run([v1],[v1,mismatch]).confirmed.size,0);
 assert.equal(run([v1,mismatch],[v1]).confirmed.size,0);
+assert.equal(run([v1],[{...v1,time:'2026-04-06T04:30:00Z'}]).confirmed.size,1);
+for (const invalid of [{bed:'B99'}, {version:2.5}, {time:'not a timestamp'}, {status:'UNKNOWN'}]) {
+  const rejected = run([v1,other],[{...v2,...invalid},other]);
+  assert.equal(rejected.confirmed.has('H01/ENC-009'),false);
+  assert.equal(rejected.confirmed.has('H02/ENC-009'),true);
+  assert.match(rejected.findings[0],/Quarantined. Invalid admission data/);
+}
 console.log('H01 tests passed for discharge order, replay, bed reuse and all six reconciliation cases.');
