@@ -76,7 +76,7 @@ Use VS Code, Git, GitHub, Pytest and GitHub Actions within free allowances. Test
 | FR-15 | Use SCD Type 2 for changes that need history. | A department change creates two distinct validity periods. Each fact matches one. |
 | FR-16 | Report six KPI families by date and hospital, including median and P90 lab time. | Check section 6 examples. For ratios with zero denominators return unavailable. |
 | FR-17 | Detect payment mismatches, low stock and late tests. | Three exceptional fixtures alert. A normal fixture does not. |
-| FR-18 | Test delivery in Mailpit and keep alert history. | Acknowledge once and record actor, time and status. Repeating is harmless. |
+| FR-18 | Test a live capacity email and a daily low-stock email separately in Mailpit and keep alert history. | Acknowledge once and record actor, time and status. Repeating is harmless. |
 
 ### Admission forecasting
 
@@ -131,7 +131,7 @@ Store the raw event before acknowledging its offset. Assign a free bed by hospit
 
 ### Replay and publication
 
-Keep immutable inputs, checksums, counts and cursor bounds. Advance the extraction checkpoint only after the manifest is durable. Advance the committed source cursor and publication checkpoint only when the release succeeds. If a run fails, replay the staged range from the last publication and block later releases across gaps.
+Keep immutable inputs, checksums, counts and cursor bounds. For H01 the extraction checkpoint is the last published source position. The immutable landing manifest records a candidate range. Track Bronze ingestion by file, transformation by batch and reconciliation by pass/fail with exceptions. These intermediate checkpoints only resume work. Publish a single Gold release pointer with the committed position after checks pass. An independent landing cursor is deferred until durable pending-batch tracking and guaranteed replay exist. Advance the committed source cursor and publication checkpoint only when the release succeeds. If a run fails, replay the staged range from the last publication and block later releases across gaps.
 
 Steps 4 and 5 will validate schemas, keys and source versions in Silver. Resolve conflicts before Delta MERGE. Update only when a validated version is newer. Check unique stays and money before releasing Gold. The demo previews one pair of inputs at a time and never publishes.
 
@@ -172,7 +172,7 @@ Deduplicate movement IDs within each hospital and location. Add signed receipts,
 | Lab turnaround | Median and P90 of order-to-completion time | 1, 2, 3, 4, 5 h give 3 h and 4.6 h |
 | Stock-out rate | Zero-stock item-location days / eligible item-location days | 3 / 60 = 5% |
 
-Use completed tests only. Compute elapsed time per test from order to completion and use continuous percentiles with linear interpolation. Flag negative durations. For stocked items count each eligible item-location day once using its confirmed closing balance. Exclude unknowns and report their count. A zero denominator gives unavailable.
+Use completed tests only. Compute elapsed time per test from order to completion and use continuous percentiles with linear interpolation. Flag negative durations. Count every monitored item-location day, including days without movement. If a closing balance is unknown, report the gap and withhold the rate until reconciliation. A zero denominator gives unavailable.
 
 ## 7. Seven days of demand
 
@@ -186,7 +186,7 @@ Create a daily calendar for each hospital. Separate missing feeds from confirmed
 
 Train one shared scikit-learn random forest regressor. Each row represents a hospital, a forecast origin and a forecast horizon from 1 to 7 days. Include horizon as a feature and predict admissions on origin plus horizon. At inference, score seven rows with the same model version.
 
-The shared model pools evidence across lead times and simplifies tracking. Train only on outcomes known at the cutoff. Compute lags and rolling averages as of each origin. Test on later dates against the same weekday one week earlier. Log MAE by horizon as well as overall.
+The shared model pools evidence across lead times and simplifies tracking. Train only on outcomes known at the cutoff. Compute lags and rolling averages as of each origin. Validate on a later period, then test on a final untouched period against the same weekday one week earlier. Log MAE by horizon as well as overall.
 
 ### Measure the difference
 
@@ -194,7 +194,7 @@ If Monday has 27 admissions, an estimate of 25 misses by 2 and last Monday's 18 
 
 ### Record the release
 
-Log parameters, scores, feature version and cutoff in MLflow. Save hospital, target date, forecast, cutoff, run ID and model version in Delta. Display seven dates per site in AI/BI. Do not publish duplicate rows on a retry.
+Log model version, parameters, scores, feature version and cutoff in MLflow. Save hospital, target date, forecast, cutoff, run ID and model version in Delta. Display seven dates per site in AI/BI. Do not publish duplicate rows on a retry.
 
 ## 8. Policy answers and live numbers
 
@@ -214,22 +214,22 @@ Generate answers from the retrieved excerpts and cite the originating section. I
 
 ### Twelve proposed FastAPI routes
 
-Keep the five v0.2 routes. The seven additions below are proposed coverage because the earlier full endpoint list is unavailable. Scope data by authenticated hospital and role. Check alert ownership before acknowledgement. Never expose restricted document metadata.
+Use [the revised route mapping](requirement-traceability.md) for migration. Scope data by authenticated hospital and role. Check alert ownership before acknowledgement. Never expose restricted document metadata.
 
 | Method and path | Response or effect |
 |---|---|
-| GET /v1/hospitals/{id}/beds | Live staffed, occupied and available beds with time and freshness |
-| GET /v1/hospitals/{id}/kpis | Released metrics with date filters and release ID |
-| GET /v1/hospitals/{id}/forecasts | Seven dates, predictions, cutoff and model version |
-| POST /v1/alerts/{id}/ack | Idempotent acknowledgement with actor and time |
-| POST /v1/assistant/query | Sourced policy answer, live result or insufficient evidence |
-| GET /v1/hospitals | Hospitals visible to the caller |
-| GET /v1/hospitals/{id}/admissions | Reconciled daily counts and length of stay |
-| GET /v1/hospitals/{id}/payments | Net collections, eligible charges and discrepancies |
-| GET /v1/hospitals/{id}/claims | Decision counts and rejection rate |
-| GET /v1/hospitals/{id}/labs | Median and P90 turnaround and overdue tests |
-| GET /v1/hospitals/{id}/inventory | Daily balances, low stock and item-location days |
-| GET /v1/hospitals/{id}/alerts | Open and resolved alerts with acknowledgement history |
+| GET /v1/dashboard | Visible hospitals, reconciled admissions, length of stay and released KPIs by date and release |
+| GET /v1/revenue | Net collections, eligible charges and discrepancies |
+| GET /v1/hospitals/{id}/capacity | Live staffed, occupied and available beds with freshness |
+| GET /v1/claims | Decisions and rejection rate |
+| GET /v1/inventory | Balances, low stock and item-location days |
+| GET /v1/labs | Median and P90 turnaround and overdue tests |
+| GET /v1/data-quality | Release status, mismatches and quarantine counts |
+| GET /v1/alerts | Active and resolved alerts with history |
+| POST /v1/alerts/{id}/acknowledge | Idempotent acknowledgement with actor and time |
+| GET /v1/live/events | Authorised event stream with timestamps and replay IDs |
+| GET /v1/forecasts/admissions | Seven dates, estimates, cutoff and model version |
+| POST /v1/assistant/ask | Sourced policy answer, live result or insufficient evidence |
 
 Test the live bed count before and after admission without reindexing documents. Mark disconnected feeds stale. Audit alert opening, delivery, acknowledgement and resolution.
 

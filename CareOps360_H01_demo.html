@@ -112,6 +112,7 @@ const admissions = [18,24,21,28,23,26,30,25,29,32,27,31,34,28];
 get('chart').innerHTML=admissions.map((n,i)=>'<div class="bar" title="'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i%7]+'">'+n+'<i style="height:'+n*3+'px"></i></div>').join('');
 // Raw deliveries, historical stays and current bed assignments have different lifetimes.
 const deliveries = [];
+const processed = new Map(); // event_id -> accepted event
 const stays = new Set();
 const active = new Map(); // encounter ID -> bed ID
 const demoBeds = ['B09', 'B10'];
@@ -228,6 +229,7 @@ function refresh(msg){
 }
 function reset(){
   deliveries.length = 0;
+  processed.clear();
   stays.clear();
   active.clear();
   latest = null;
@@ -237,30 +239,39 @@ function reset(){
   refresh('Start by admitting one patient to B09.');
 }
 function receive(e){
+  if (!e || !/^EV-[A-Z0-9-]+$/.test(e.event_id) || !/^ENC-\d+$/.test(e.id))
+    return refresh('Invalid event ignored.');
+  const prior = processed.get(e.event_id);
+  if (prior) {
+    if (prior.id !== e.id || prior.type !== e.type)
+      return refresh('Conflicting event ID ignored.');
+    if (e.type === 'ADMIT') deliveries.push(prior);
+    return refresh('Replay ignored. No bed was reassigned.');
+  }
   if (e.type === 'DISCHARGE') {
     const bed = active.get(e.id);
     if (!bed) return refresh('Discharge ignored. '+e.id+' is no longer active.');
+    processed.set(e.event_id, {...e});
     active.delete(e.id);
     return refresh(e.id+' discharged. '+bed+' is free. The admission remains in the log.');
   }
-  if (e.type !== 'ADMIT' || !/^ENC-\d+$/.test(e.id)) return refresh('Invalid event ignored.');
-  const previous = deliveries.find(row => row.id === e.id);
-  if (previous) {
-    deliveries.push(previous);
-    return refresh('Duplicate admission ignored. No bed was reassigned.');
-  }
+  if (e.type !== 'ADMIT') return refresh('Invalid event ignored.');
+  if (stays.has(e.id)) return refresh('Duplicate stay ignored.');
   const bed = demoBeds.find(b => !Array.from(active.values()).includes(b));
   if (!bed) return refresh('No free bed. Admission was not recorded.');
   const at = new Date(Date.UTC(2026,3,6,10,stays.size));
   const time = at.toISOString().slice(0,19)+'+05:30';
-  deliveries.push({hospital:'H01', id:e.id, bed, version:1, time, status:'ADMITTED'});
+  const row = {...e, hospital:'H01', bed, version:1, time, status:'ADMITTED'};
+  processed.set(e.event_id, row);
+  deliveries.push(row);
   stays.add(e.id);
   active.set(e.id, bed);
   clearCheck();
   refresh(e.id+' admitted to '+bed+'.');
 }
 function send(type,id) {
-  latest = {type, id};
+  const event_id = 'EV-H01-'+id.slice(4)+(type === 'ADMIT' ? '-01' : '-02');
+  latest = {event_id, type, id};
   receive(latest);
 }
 get('add').onclick = () => send('ADMIT','ENC-'+String(9+stays.size).padStart(3,'0'));

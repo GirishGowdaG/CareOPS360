@@ -17,12 +17,14 @@ See [Working with Git](docs/git-history.md) for commands to compare versions, in
 | Start here | What you can inspect |
 |---|---|
 | [Changelog](CHANGELOG.md) | Dates, completed work, checks and pending decisions |
-| [Step 0 guide](pdf/CareOps360_Step_0_v0.2.1.pdf) | Ten pages covering the design, worked examples, roadmap and environment checks |
+| [Step 0 guide](pdf/CareOps360_Step_0_v0.2.1.pdf) | Historical tagged snapshot. Use the current Markdown for routes and recovery |
 | [CO-001 requirements](docs/CareOps360_CO-001_Requirements_v0.2.1.md) | 26 proposed acceptance tests, warehouse grains and KPI definitions |
 | [Draw.io diagram](docs/CareOps360_HLD_v0.2.1.drawio) and [Mermaid](docs/CareOps360_HLD_v0.2.1.mmd) | Editable architecture and version-controlled diagram source |
 | [Requirement mapping](docs/CO-001_requirement_mapping_v0.2.1.md) | The 26 published IDs, changes to their meaning and outstanding source gaps |
 | [Initial v0.1 design](docs/archive/CareOps360_HLD_v0.1.png) | Earlier batch design for comparison |
 | [CO-003 readiness](checks/CO-003_readiness.md) | Next step, pending on the actual PC and Databricks workspace |
+
+See [Step 00A](docs/step-summaries/step-00A-review-corrections.md) and [route traceability](docs/requirement-traceability.md).
 
 ## Reproduce the discharge check
 

@@ -67,8 +67,8 @@ compare('two',2,2,/ENC-009 · Matched once/);
 click('add');
 check(10,4,3);
 assert.match(elements.beds.innerHTML,/B09<small>ENC-011/);
-context.receive({id:'ENC-009',type:'DISCHARGE'});
-context.receive({id:'ENC-999',type:'DISCHARGE'});
+context.receive({event_id:'EV-OTHER',id:'ENC-009',type:'DISCHARGE'});
+context.receive({event_id:'EV-UNKNOWN',id:'ENC-999',type:'DISCHARGE'});
 check(10,4,3);
 compare('two',2,2,/ENC-011 · Missing CSV row/);
 select('discharge','ENC-011');
@@ -103,4 +103,24 @@ for (const invalid of [{bed:'B99'}, {version:2.5}, {time:'not a timestamp'}, {st
   assert.equal(rejected.confirmed.has('H02/ENC-009'),true);
   assert.match(rejected.findings[0],/Quarantined. Invalid admission data/);
 }
+// An old delivery cannot reopen a stay, even with the bed still free.
+click('add');
+click('add');
+select('discharge','ENC-009');
+click('remove');
+click('repeat');
+check(9,2,2);
+context.receive({event_id:'EV-H01-009-01',type:'ADMIT',id:'ENC-009'});
+assert.match(elements.log.textContent,/Replay ignored/);
+check(9,3,2);
+context.receive({event_id:'EV-NEW',type:'ADMIT',id:'ENC-009'});
+assert.match(elements.log.textContent,/Duplicate stay/);
+context.receive({event_id:'EV-H01-009-02',type:'DISCHARGE',id:'ENC-010'});
+assert.match(elements.log.textContent,/Conflicting event ID/);
+check(9,3,2);
+assert.match(elements.beds.innerHTML,/B09<small>Free/);
+assert.match(elements.beds.innerHTML,/B10<small>ENC-010/);
+compare('two',2,2,/Matched once/);
+click('add');
+assert.match(elements.beds.innerHTML,/B09<small>ENC-011/);
 console.log('H01 tests passed for discharge order, replay, bed reuse and all six reconciliation cases.');

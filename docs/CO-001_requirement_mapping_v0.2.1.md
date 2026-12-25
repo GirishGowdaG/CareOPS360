@@ -38,5 +38,5 @@ The left column uses the 26 IDs at Git commit `dbd8c03` (tag `step-00-v0.2`). Ve
 - Lab turnaround uses median and P90 from order to completion. The numerical example assumes continuous interpolation.
 - Inventory is a movement ledger. The rate uses distinct eligible item-location days and a daily closing balance. Confirm the closing-time convention before implementation.
 - Use one shared forecast model with lead time as a feature. Track error separately for each horizon.
-- The first five API routes in section 8 retain their original paths. The last seven are proposals covering the gaps identified by the review. The original twelve paths need comparison if that source becomes available.
+- See [route traceability](requirement-traceability.md) for the CO-002A changes to the tagged proposals.
 - A durable manifest permits resuming extraction. Only successful publication commits the source cursor. If a release fails, recover the staged range before advancing publication.

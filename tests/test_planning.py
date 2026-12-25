@@ -87,7 +87,12 @@ class PlanningTests(TestCase):
         routes = re.findall(route_pattern, current, re.M)
         self.assertEqual(len(routes), 12)
         self.assertEqual(len(set(routes)), 12)
-        self.assertEqual(routes[:5], re.findall(route_pattern, old, re.M))
+        self.assertCountEqual(routes, [
+            'GET /v1/' + path for path in (
+                'dashboard', 'revenue', 'hospitals/{id}/capacity', 'claims',
+                'inventory', 'labs', 'data-quality', 'alerts', 'live/events',
+                'forecasts/admissions')
+        ] + ['POST /v1/alerts/{id}/acknowledge', 'POST /v1/assistant/ask'])
 
     def test_corrected_business_definitions(self):
         doc = ROOT / 'docs/CareOps360_CO-001_Requirements_v0.2.1.md'
