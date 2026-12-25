@@ -1,12 +1,37 @@
 """Offline checks for the Step 0 planning inputs. No network or services required."""
 import csv
 import json
+import os
 from pathlib import Path
 import re
+from tempfile import TemporaryDirectory
 from unittest import TestCase
+from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+EXCLUDED_DIRS = {
+    '.git', '.venv', 'venv', 'node_modules', '__pycache__',
+    '.pytest_cache', 'dist', 'build', '.next',
+}
+
+
+def broken_links(root):
+    """Skip dependency trees before descending into them, including nested projects."""
+    for directory, folders, files in os.walk(root):
+        folders[:] = [name for name in folders if name not in EXCLUDED_DIRS]
+        for name in files:
+            if not name.endswith('.md'):
+                continue
+            path = Path(directory) / name
+            for link in re.findall(r'\]\(([^)]+)\)', path.read_text(encoding='utf-8')):
+                target = urlsplit(link)
+                if target.scheme in {'http', 'https', 'mailto'} or target.netloc or not target.path:
+                    continue
+                if not (path.parent / unquote(target.path)).is_file():
+                    yield f'Broken link in {path.relative_to(root)}: {link}'
 
 
 class PlanningTests(TestCase):
@@ -43,15 +68,29 @@ class PlanningTests(TestCase):
         demo = (ROOT / 'CareOps360_H01_demo.html').read_text(encoding='utf-8')
         self.assertIn(json.dumps(values, separators=(',', ':')), demo)
 
-    def test_requirements_and_links(self):
+    def test_requirements(self):
         doc = ROOT / 'docs/CareOps360_CO-001_Requirements_v0.2.md'
         text = doc.read_text(encoding='utf-8')
         self.assertEqual(re.findall(r'FR-\d+', text), [f'FR-{i:02}' for i in range(1, 27)])
         for prefix in ['fact_', 'dim_']:
             self.assertEqual(len(set(re.findall(prefix + r'[a-z_]+', text))), 7)
-        for path in ROOT.rglob('*.md'):
-            if '.git' in path.parts:
-                continue
-            for link in re.findall(r'\]\(([^)]+)\)', path.read_text(encoding='utf-8')):
-                if not link.startswith(('https://', '#')):
-                    self.assertTrue((path.parent / link).is_file(), link)
+
+    def test_project_links(self):
+        self.assertEqual(list(broken_links(ROOT)), [])
+
+    def test_dependency_trees_and_fragments(self):
+        with TemporaryDirectory() as workdir:
+            root = Path(workdir)
+            for folder in EXCLUDED_DIRS:
+                dependency = root / 'frontend' / folder / 'example'
+                dependency.mkdir(parents=True)
+                (dependency / 'vendor.md').write_text('[broken](missing.md)', encoding='utf-8')
+            (root / 'our guide.md').touch()
+            doc = root / 'README.md'
+            links = ('[local](our%20guide.md#section) [self](#section) '
+                     '[site](https://example.org) [other](http://example.org) '
+                     '[email](mailto:test@example.org)')
+            doc.write_text(links, encoding='utf-8')
+            self.assertEqual(list(broken_links(root)), [])
+            doc.write_text(links + ' [bad](missing.md#title)', encoding='utf-8')
+            self.assertEqual(list(broken_links(root)), ['Broken link in README.md: missing.md#title'])
