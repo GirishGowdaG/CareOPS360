@@ -2,6 +2,11 @@
 
 Dates use UTC and show when the work was recorded in Git. Earlier designs are reconstructions from the planning briefs. Original creation dates are unknown.
 
+## 2026-12-26 | Step 02B (CO-004B) | Admission parsing
+
+- Reject duplicate JSON names before validating the admission. Added CLI checks for conflicting, identical, nested and escaped names, zero counters and sanitised errors.
+- Verified 21 Python tests, Node, smoke, coverage, Ruff, mypy and dependencies. Container checks remain separate.
+
 ## 2026-12-26 | Step 02A (CO-004A) | v0.4.0
 
 - Rejected invalid calendar dates before demo reconciliation. Added the isolated Python package, pinned Windows dependencies, typed settings, structured logs and a synthetic admission smoke command.

@@ -67,6 +67,23 @@ class SmokeTests(TestCase):
                 (row["records_read"], row["records_valid"], row["records_rejected"]), (1, 1, 0)
             )
 
+    def test_duplicate_properties_fail_before_validation(self):
+        path = self.folder / "duplicate.json"
+        for fragment in [
+            '"hospital_id":"H02"',
+            '"source_version":0',
+            '"hospital_id":"H01"',
+            '"nested":{"secret-marker":1,"secret-marker":2}',
+            r'"hospital_\u0069d":"H02"',
+        ]:
+            with self.subTest(fragment=fragment):
+                path.write_text(SAMPLE.read_text().replace("{", "{" + fragment + ",", 1))
+                row = self.invoke(path, 1)
+                self.assertEqual(row["error"], "Invalid JSON")
+                self.assertEqual(row["status"], "FAILED")
+                for field in ("records_read", "records_valid", "records_rejected"):
+                    self.assertEqual(row[field], 0)
+
     def test_failures(self):
         path = self.folder / "secret-marker.json"
         self.assertEqual(self.invoke(path, 1)["error"], "Input file missing")

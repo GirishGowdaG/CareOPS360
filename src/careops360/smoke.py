@@ -12,6 +12,16 @@ from careops360.config.settings import Settings
 from careops360.contracts.admission import Admission
 
 
+def unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    """Reject ambiguous input before any object becomes a dictionary."""
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON property")
+        result[key] = value
+    return result
+
+
 def run(path: Path, settings: Settings | None = None) -> int:
     start = perf_counter()
     run_id = str(uuid4())
@@ -39,7 +49,7 @@ def run(path: Path, settings: Settings | None = None) -> int:
     logger = make_logger(settings)
     emit(logger, settings, run_id, "STARTED")
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
         count = 1
         if not isinstance(data, dict):
             failure = Failure.STRUCTURE
