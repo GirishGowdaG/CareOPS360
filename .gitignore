@@ -40,3 +40,8 @@ dist/
 Thumbs.db
 *.drawio.bkp
 .~*
+
+# Local assessment output
+/checks/private/
+*.inventory.json
+build/

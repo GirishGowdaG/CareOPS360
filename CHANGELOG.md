@@ -2,6 +2,12 @@
 
 Dates use UTC and show when the work was recorded in Git. Earlier designs are reconstructions from the planning briefs. Original creation dates are unknown.
 
+## 2026-12-26 | Step 01 (CO-003) | Environment assessment
+
+- Recorded target PC capacity, reusable versions, local ports, resource estimates, costs and 17 risks. WSL is absent and available memory is limited.
+- Verified five Free Edition SQL results after selecting Unity Catalog. Reviewed group grants without writing data. See [assessment](docs/environment/environment-assessment.md).
+- Ten Python tests, the Node demo, PowerShell parsing and inventory execution passed. Setup, isolated write tests, job runs and concurrent workloads remain deferred. Milestone `step-01-v0.3` covers assessment only.
+
 ## 2026-12-25 | Step 00A (CO-002A) | Review follow-up
 
 - Separated delivery IDs from stays and tested old admission replay and conflicting event IDs. Aligned twelve proposed routes, recovery, monitored days, delivery tests and forecast evaluation.

@@ -261,33 +261,4 @@ Save each finished step with dated notes, checks and open issues. Use separate f
 
 [Readiness checklist](../checks/CO-003_readiness.md) · [PowerShell inventory](../checks/CO-003_windows.ps1) · [Databricks SQL](../checks/CO-003_databricks.sql)
 
-### Run in Windows PowerShell
-
-```powershell
-Get-CimInstance Win32_OperatingSystem |
-    Select-Object Caption, OSArchitecture, Version
-Get-CimInstance Win32_ComputerSystem |
-    Select-Object TotalPhysicalMemory, NumberOfLogicalProcessors
-Get-PSDrive -PSProvider FileSystem | Select-Object Name, Free
-Get-Command python, py, git, docker, psql, ollama, node, code, wsl -ErrorAction SilentlyContinue |
-    Select-Object Name, Version
-```
-
-Expect OS, CPU, memory, disk and tool details. Divide bytes by 1,073,741,824 for GiB. If CIM fails, check Windows Settings under System, About and Storage. A launcher may be present without a working runtime.
-
-### Run in an existing Databricks Free Edition SQL editor
-
-```sql
-SELECT current_catalog() AS active_catalog,
-       current_schema() AS active_schema;
-SHOW CATALOGS;
-SHOW SCHEMAS;
-SHOW VOLUMES;
-SHOW TABLES;
-```
-
-Run one statement at a time. Confirm the current catalog and schema, then inspect visible volumes and tables. An empty list can reflect access restrictions. Skip paid compute prompts. Listing objects cannot establish write permissions.
-
-### Record gaps before installation
-
-Check Jobs, MLflow, AI/BI, available quota, READ VOLUME, WRITE VOLUME, CREATE TABLE and MODIFY rights. Later, measure local Kafka and PostgreSQL load with and without Ollama. Keep results pending until observed. Share only sanitised resource totals and availability flags.
+Follow the [manual guide](environment/manual-verification-guide.md) for current commands and the [assessment](environment/environment-assessment.md) for evidence.
