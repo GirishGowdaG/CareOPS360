@@ -141,8 +141,19 @@ function validAdmission(row) {
   return /^H\d{2}$/.test(row.hospital) && /^ENC-\d+$/.test(row.id)
     && demoBeds.includes(row.bed) && row.status === 'ADMITTED'
     && Number.isSafeInteger(row.version) && row.version > 0
-    && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:Z|[+-]\d\d:\d\d)$/.test(row.time)
-    && Number.isFinite(Date.parse(row.time));
+    && validTimestamp(row.time);
+}
+
+function validTimestamp(value) {
+  if (typeof value !== 'string') return false;
+  const match = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)(?:Z|[+-](\d\d):(\d\d))$/.exec(value);
+  if (!match) return false;
+  const [year, month, day, hour, minute, second, oh, om] = match.slice(1).map(Number);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return year > 0 && month >= 1 && month <= 12 && day >= 1 && day <= days[month-1]
+    && hour < 24 && minute < 60 && second < 60
+    && (value.endsWith('Z') || (oh < 24 && om < 60));
 }
 
 // Compare admission facts only, never discharge messages or current bed occupancy.

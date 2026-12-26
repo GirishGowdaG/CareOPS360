@@ -123,4 +123,19 @@ assert.match(elements.beds.innerHTML,/B10<small>ENC-010/);
 compare('two',2,2,/Matched once/);
 click('add');
 assert.match(elements.beds.innerHTML,/B09<small>ENC-011/);
+for (const date of ['2026-02-28','2028-02-29','2000-02-29']) {
+  assert(context.validAdmission({...v1,time:date+'T10:00:00+05:30'}));
+}
+assert(context.validTimestamp('2026-04-06T04:30:00Z'));
+for (const time of [
+  ...['2026-02-29','2026-02-30','2026-04-31','2026-13-01','1900-02-29','0000-01-01',
+      '2026-00-01','2026-01-00'].map(date => date+'T10:00:00+05:30'),
+  ...['25:00:00+05:30','24:00:00Z','10:60:00Z','10:00:60Z','10:00:00',
+      '10:00:00+24:00','10:00:00-04:60','10:00:00.123Z'].map(t => '2026-04-06T'+t)
+]) {
+  assert.equal(context.validAdmission({...v1,time}),false,time);
+  const result = run([v1],[v1,{...v2,time}]);
+  assert.equal(result.confirmed.size,0,time);
+  assert.match(result.findings[0],/Quarantined/);
+}
 console.log('H01 tests passed for discharge order, replay, bed reuse and all six reconciliation cases.');
