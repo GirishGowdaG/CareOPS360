@@ -1,0 +1,9 @@
+services:
+  hello:
+    image: docker.io/library/hello-world:linux
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"

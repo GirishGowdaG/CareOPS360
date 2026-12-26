@@ -2,6 +2,10 @@
 
 A learning project for hospital operations and revenue reporting across ten fictional hospitals in India. The first example starts at hospital H01 with synthetic data. The four planned capabilities are live bed occupancy, daily reconciliation, seven-day admission forecasts and answers grounded in approved policy documents.
 
+## Step 02B | Container setup in progress
+
+[Check the current host blocker and evidence](docs/step-summaries/step-02B-container-runtime.md) before setup. The Python command now rejects duplicate JSON names. Docker integration remains separate from the local test suite.
+
 ## Step 02A | Validate a synthetic admission
 
 From the repository root on Windows with Python 3.13 and Node.js installed, run the following in PowerShell.

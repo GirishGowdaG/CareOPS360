@@ -2,6 +2,11 @@
 
 Dates use UTC and show when the work was recorded in Git. Earlier designs are reconstructions from the planning briefs. Original creation dates are unknown.
 
+## 2026-12-26 | Step 02B (CO-004B) | Runtime preparation in progress
+
+- Added guarded local runtime checks, Linux hello-world Compose fixture, optional WSL budget example and [verification notes](docs/step-summaries/step-02B-container-runtime.md).
+- Ten simulated runtime scenarios passed. Host checks stopped at missing WSL and Docker. Storage errors block further setup. Live smoke tests and completion tag remain pending.
+
 ## 2026-12-26 | Step 02B (CO-004B) | Admission parsing
 
 - Reject duplicate JSON names before validating the admission. Added CLI checks for conflicting, identical, nested and escaped names, zero counters and sanitised errors.

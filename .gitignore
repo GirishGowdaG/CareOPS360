@@ -56,3 +56,9 @@ htmlcov/
 logs/
 test-results/
 *.local.toml
+
+# Local runtime state and installers
+.wslconfig
+.docker/
+*.msi
+*.exe
