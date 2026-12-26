@@ -2,6 +2,12 @@
 
 Dates use UTC and show when the work was recorded in Git. Earlier designs are reconstructions from the planning briefs. Original creation dates are unknown.
 
+## 2026-12-26 | Step 02A (CO-004A) | v0.4.0
+
+- Rejected invalid calendar dates before demo reconciliation. Added the isolated Python package, pinned Windows dependencies, typed settings, structured logs and a synthetic admission smoke command.
+- Verified a second installation, 20 tests, 100% statement coverage, Node regressions, Ruff, mypy, pip checks and non-zero failure exits. See [validation](docs/step-summaries/step-02A-python-foundation.md).
+- Container decisions and service setup remain deferred to later steps.
+
 ## 2026-12-26 | Step 01 (CO-003) | Environment assessment
 
 - Recorded target PC capacity, reusable versions, local ports, resource estimates, costs and 17 risks. WSL is absent and available memory is limited.

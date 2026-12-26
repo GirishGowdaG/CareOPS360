@@ -2,6 +2,18 @@
 
 A learning project for hospital operations and revenue reporting across ten fictional hospitals in India. The first example starts at hospital H01 with synthetic data. The four planned capabilities are live bed occupancy, daily reconciliation, seven-day admission forecasts and answers grounded in approved policy documents.
 
+## Step 02A | Validate a synthetic admission
+
+From the repository root on Windows with Python 3.13 and Node.js installed, run the following in PowerShell.
+
+```powershell
+./scripts/setup-dev.ps1
+./scripts/run-smoke.ps1
+./scripts/run-tests.ps1
+```
+
+Expect one valid H01 admission at 04:30 UTC. This is a local check. See the [setup guide](docs/development/python-setup.md) and [Step 02A results](docs/step-summaries/step-02A-python-foundation.md).
+
 ## Project history
 
 Use the [commit timeline](https://github.com/GirishGowdaG/CareOPS360/commits/main/) to see what changed, who recorded it and when. Open a commit to inspect the changed lines. [Milestones](https://github.com/GirishGowdaG/CareOPS360/tags) identify the version saved after each completed step.
@@ -22,7 +34,7 @@ See [Working with Git](docs/git-history.md) for commands to compare versions, in
 | [Draw.io diagram](docs/CareOps360_HLD_v0.2.1.drawio) and [Mermaid](docs/CareOps360_HLD_v0.2.1.mmd) | Editable architecture and version-controlled diagram source |
 | [Requirement mapping](docs/CO-001_requirement_mapping_v0.2.1.md) | The 26 published IDs, changes to their meaning and outstanding source gaps |
 | [Initial v0.1 design](docs/archive/CareOps360_HLD_v0.1.png) | Earlier batch design for comparison |
-| [CO-003 readiness](checks/CO-003_readiness.md) | [Step 01 assessment](docs/environment/environment-assessment.md) and [validation](docs/step-summaries/step-01-environment-assessment.md). Setup awaits review |
+| [CO-003 readiness](checks/CO-003_readiness.md) | [Step 01 assessment](docs/environment/environment-assessment.md) and [validation](docs/step-summaries/step-01-environment-assessment.md). Container setup awaits review |
 
 See [Step 00A](docs/step-summaries/step-00A-review-corrections.md) and [route traceability](docs/requirement-traceability.md).
 
@@ -51,10 +63,10 @@ The simulator covers sample admission comparisons. Implementing durable checkpoi
 
 ## Verify the planning materials
 
-Run these checks from the repository root using Python 3 and Node.js 18 or later. They use standard libraries only.
+After setup, use the project interpreter and Node.js 18 or later.
 
 ```powershell
-python -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 node tests/demo.cjs
 ```
 
