@@ -45,3 +45,14 @@ Thumbs.db
 /checks/private/
 *.inventory.json
 build/
+
+# Python development
+.venv-clean/
+.mypy_cache/
+.ruff_cache/
+.coverage*
+htmlcov/
+*.egg-info/
+logs/
+test-results/
+*.local.toml

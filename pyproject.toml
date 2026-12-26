@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "careops360"
+version = "0.4.0"
+description = "Local validation for synthetic CareOps 360 admissions"
+requires-python = ">=3.13,<3.14"
+dependencies = ["pydantic>=2.10,<3", "pydantic-settings>=2.7,<3", "tzdata"]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov", "ruff", "mypy"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+cache_dir = "test-results/.pytest_cache"
+addopts = "--strict-markers"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+extend-exclude = [".venv", ".venv-clean"]
+
+[tool.ruff.format]
+quote-style = "preserve"
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.coverage.run]
+patch = ["subprocess"]
+source = ["careops360"]
+
+[tool.coverage.report]
+fail_under = 85
