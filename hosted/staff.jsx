@@ -137,7 +137,7 @@ function Handover({model, record, act, open, compact}) {
   </section>;
 }
 
-export function StaffPortal({data, site, choose, duty, setDuty, logout, onOperations, warning}) {
+export function StaffPortal({data, site, choose, duty, setDuty, logout, onOperations, warning, onRecord}) {
   const {shift, member, tab, records} = duty;
   const row = data.hospitals.find(r => r.site === site);
   const model = plan(row, data.day, shift, member);
@@ -147,8 +147,10 @@ export function StaffPortal({data, site, choose, duty, setDuty, logout, onOperat
   const change = patch => setDuty(state => ({...state, ...patch}));
   const open = tab => change({tab});
   function act(action) {
-    setDuty(state => ({...state, records: {...state.records,
-      [key]: transition(state.records[key] || waiting, action, tasks)}}));
+    const next = transition(record, action, tasks);
+    if (next === record) return;
+    change({records: {...records, [key]: next}});
+    onRecord({day:data.day,site,shift,member,phase:next.phase,done:next.done.length});
   }
   const action = {
     Ready: <button className="duty-primary" onClick={() => act('start')}>Clock in</button>,
@@ -221,7 +223,7 @@ export function StaffPortal({data, site, choose, duty, setDuty, logout, onOperat
       <Incoming row={row} day={data.day} duty={duty}/>
       <Handover {...props}/>
     </>}
-    <footer>Simulation for the reporting day. Clock times are scheduled. Changes last until sign-out, page reload or a new daily report.
+    <footer>Simulation for the reporting day. Clock times are scheduled. Admin sees the latest shift status and completed count until the app restarts. Changes last until sign-out, page reload or a new daily report.
       {' '}<button className="duty-link" onClick={() => window.dispatchEvent(new Event('sync-report'))}>Refresh report</button></footer>
   </main>;
 }

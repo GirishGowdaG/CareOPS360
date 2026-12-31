@@ -4,9 +4,9 @@ $ErrorActionPreference='Stop'
 $name='CareOps360-H01-Local'
 $homeDir=Join-Path $env:LOCALAPPDATA 'CareOps360'
 $python=Join-Path $homeDir 'runtime\Scripts\python.exe'
-$root=Join-Path $homeDir 'network-online-v5'
+$root=Join-Path $homeDir 'network-online-v6'
 $worker=Join-Path $root 'deployment\worker.py'
-$previous=@('network-v1','network-online-v1','network-online-v2','network-online-v3','network-online-v4') |
+$previous=@('network-v1','network-online-v1','network-online-v2','network-online-v3','network-online-v4','network-online-v5') |
     ForEach-Object { Join-Path $homeDir $_ }
 if (-not $Install) { Write-Output "Preview upgrade of $name to include online publishing, preserving the trigger."; return }
 $task=Get-ScheduledTask -TaskName $name -TaskPath '\'

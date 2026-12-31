@@ -125,3 +125,34 @@ def test_three_logins(tmp_path):
                     assert res.status_code == (200 if role in (audience, "admin") else 403)
             assert client.post("/v1/logout", headers=h).status_code == 200
             assert client.get("/v1/access", headers=h).status_code == 401
+
+
+def test_staff_shift_reporting(tmp_path):
+    (tmp_path / "owner.txt").write_text("owner@example.org")
+    day = "2026-12-31"
+    sites = [{"site": f"H{i:02}", "occupied": 7} for i in range(1, 11)]
+    (tmp_path / "release.json").write_text(json.dumps({"day": day, "hospitals": sites}))
+    passwords = setup_roles(tmp_path)
+    with TestClient(create_app(tmp_path)) as client:
+        roles = {r: signin(client, r, pw) for r, pw in passwords.items()}
+        path = "/v1/shift"
+        msg = {"day": day, "site": "H01", "shift": 0, "member": 1, "phase": "On duty", "done": 2}
+        for role in ["admin", "patient"]:
+            assert client.post(path, headers=roles[role], json=msg).status_code == 403
+        staff = roles["staff"]
+        for field, value, status in [("day", "stale", 409), ("shift", 3, 422), ("done", 7, 422)]:
+            res = client.post(path, headers=staff, json={**msg, field: value})
+            assert res.status_code == status
+        for site in sites:
+            for shift in range(3):
+                for member in range(2):
+                    body = dict(msg, site=site["site"], shift=shift, member=member)
+                    assert client.post(path, headers=staff, json=body).status_code == 200
+        msg.update(phase="Complete", done=4)
+        assert client.post(path, headers=staff, json=msg).status_code == 200
+        for role in ["patient", "staff"]:
+            assert "shift_reports" not in client.get("/v1/network", headers=roles[role]).json()
+        client.post("/v1/logout", headers=staff)
+        reports = client.get("/v1/network", headers=roles["admin"]).json()["shift_reports"]
+        assert len(reports) == 60
+        assert reports["H01/0/1"] == {"phase": "Complete", "done": 4}

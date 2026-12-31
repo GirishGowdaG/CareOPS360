@@ -1,4 +1,4 @@
-"""Read-only FastAPI deployment behind the Databricks Apps identity proxy."""
+"""Synthetic FastAPI deployment behind the Databricks Apps identity proxy."""
 
 import hashlib
 import json
@@ -23,6 +23,15 @@ else:
 class Login(BaseModel):
     role: Literal["admin", "staff", "patient"]
     password: str = Field(min_length=1, max_length=128)
+
+
+class ShiftReport(BaseModel):
+    day: str = Field(max_length=10)
+    site: str = Field(pattern=r"^H(0[1-9]|10)$")
+    shift: int = Field(strict=True, ge=0, le=2)
+    member: int = Field(strict=True, ge=0, le=1)
+    phase: Literal["On duty", "Handed over", "Complete"]
+    done: int = Field(strict=True, ge=0, le=8)
 
 
 class Question(BaseModel):
@@ -136,13 +145,32 @@ def create_app(root):
     async def access(request: Request):
         return identity(request)
 
+    # One bounded demo snapshot per assigned slot. No identifiers or free text from staff.
+    reports = {}
+
+    @app.post("/v1/shift")
+    async def report_shift(request: Request, report: ShiftReport):
+        grant = identity(request)
+        if grant["role"] != "staff" or "site" in grant:
+            raise HTTPException(403)
+        if request.headers.get("sec-fetch-site", "same-origin") != "same-origin":
+            raise HTTPException(403)
+        row = next((r for r in data["hospitals"] if r["site"] == report.site), None)
+        if row is None or report.day != data["day"]:
+            raise HTTPException(409)
+        if report.done > 3 + (row["occupied"] + 1 - report.member) // 2:
+            raise HTTPException(422)
+        key = f"{report.site}/{report.shift}/{report.member}"
+        reports[key] = {"phase": report.phase, "done": report.done}
+        return {"ok": True}
+
     @app.get("/v1/network")
     async def network(request: Request):
         grant = identity(request)
         if "site" in grant:
             raise HTTPException(403)
         if grant["role"] == "admin":
-            return data
+            return {**data, "shift_reports": reports.copy()} if reports else data
         fields = {"site"}
         if grant["role"] == "staff":
             fields.update(

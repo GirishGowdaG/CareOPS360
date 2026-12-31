@@ -14,6 +14,25 @@ After Databricks sign-in select a role and enter its separate demo password. On 
 
 The Windows publisher keeps credentials in a user-protected file and sends only salted password verifiers to the private workspace. The FastAPI server checks the Databricks identity, limits login attempts and validates a 30-minute role session on each request. Sessions live in memory and expire on restart. Reloading clears the browser token. Sign out before switching roles.
 
+## Admin dashboard
+
+Sign in as **Admin** to see the ten hospitals together. Choose H01 through H10 to narrow the reports. Select **All 10 hospitals** to compare sites again. The existing operations reports, forecasts, finance, data checks and both assistants remain available.
+
+| View | What to check |
+|---|---|
+| Network summary | Compare beds, shift reports, receipts, estimated costs and alerts. Select a card to explore. |
+| Attendance | See clock-ins, completed tasks, handovers and clock-outs. Filter to reported shifts. |
+| Duty shifts | Choose one of seven dates and compare morning, evening and night coverage. |
+| Patients | Compare admissions and discharges and check fictional bed assignments by shift. |
+| Revenue & expenses | Compare billed and collected amounts with illustrative costs in INR. |
+| Alerts | Open site reports for low bed availability, empty stock, lab delays, rejected claims and upcoming service. |
+
+To demonstrate attendance, sign in as staff, clock in and complete a task. Sign out, sign in as admin and select **Attendance**. If already signed in elsewhere, use Refresh or wait for the five-minute refresh. No report means the simulation has no update for that slot. It does not mean the coordinator was absent.
+
+Only the staff demo can post a shift summary. The app keeps one status and completed task count per hospital, shift and coordinator in server memory until restart or redeployment. The most recent update wins across shared logins. Scheduled IST times illustrate attendance. The dashboard does not track real time sheets or payroll.
+
+There is no expense ledger in this release. The [admin view](../hosted/admin.jsx) estimates daily expenses using INR 1,200 per scheduled shift per person, 80 per laboratory test, 350 per occupied bed and 150 per stock unit used. The remaining amount is collections less these four estimates. Other overhead is excluded. Do not use these figures as audited profit.
+
 ## Hospital staff portal
 
 Sign in as **Hospital staff**. In **My duty**, select H01 through H10, then choose a shift and one of its two fictional ward coordinators. The reporting date sets the day for the whole exercise. Times use IST.
@@ -33,7 +52,7 @@ To see an incoming handover, confirm a morning handover and switch to the evenin
 
 The [schedule and assignment model](../hosted/duty.js) rotates four teams through pairs of morning, evening, night and rest days. Shifts start at 06:00, 14:00 and 22:00. A (+1) indicates the next calendar day. The simulation splits each hospital's closing census across two coordinators on each shift. These illustrative cases are independent of the patient portal. No employee records, individual patients or actual time sheets are loaded.
 
-Actions are kept in memory for the current login, separately by reporting day, hospital, shift and coordinator. Switching views and same-day refreshes preserve progress. Signing out, reloading the page or receiving a new reporting day clears it. Run `npm --prefix hosted test` to check 360 staff views and 60 shift workflows alongside the patient tests.
+Detailed checklists are kept in browser memory for the current login, separately by reporting day, hospital, shift and coordinator. Switching views and same-day refreshes preserve progress. Signing out, reloading the page or receiving a new reporting day clears it. Run `npm --prefix hosted test` to check 66 admin views, 360 staff views and 60 shift workflows alongside the patient tests.
 
 ## Patient portal
 
@@ -92,7 +111,7 @@ python -m deployment.online --setup
 python -m deployment.online hosted/build/app.js
 ~~~
 
-After verifying the deployment, upgrade the previous network task to network-online-v5 once. The installer keeps the old worker for rollback and copies the compiled UI into the private worker directory. A Git push alone does not change this directory.
+After verifying the deployment, upgrade the previous network task to network-online-v6 once. The installer keeps the old worker for rollback and copies the compiled UI into the private worker directory. A Git push alone does not change this directory.
 
 ~~~powershell
 .\scripts\upgrade-online.ps1 -Bundle hosted/build/app.js -Install

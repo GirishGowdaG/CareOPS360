@@ -132,3 +132,11 @@ button:disabled{opacity:.65}
   .duty-case>div:nth-child(2){grid-row:2;grid-column:1/-1}
   .duty-task,.duty-task span,.duty-stats span{font-size:13px}
 }
+.admin-strip{background:#075e59;color:white;padding:16px 20px;border-radius:14px;margin-top:18px}
+.admin-strip button,.admin-strip select{color:#075e59;font-size:14px;font-weight:600}
+.admin meter{width:64px;accent-color:#08766d;vertical-align:middle}
+.admin .duty-stats strong{overflow-wrap:anywhere}
+.admin th{position:sticky;top:0}
+.admin .scroll{max-height:62vh}
+.admin .panel td button{padding:5px}
+@media(max-width:600px){.admin .duty-stats strong{font-size:18px}.admin-strip{gap:8px;padding:12px}}

@@ -1,4 +1,5 @@
 import React, {useState, useEffect} from 'react';
+import {Admin, adminViews} from './admin.jsx';
 import {StaffPortal} from './staff.jsx';
 import {newDuty} from './duty.js';
 import {createRoot} from 'react-dom/client';
@@ -107,15 +108,28 @@ function Detail({view,selected,week}){
 
 function Dashboard({data, warning,role,logout}) {
   const admin=role==='admin';
-  const [view,open]=useState(admin?'Overview':'My duty');
+  const [view,open]=useState(admin?'Network summary':'My duty');
+  const [syncError,notify]=useState('');
+  const queue=React.useRef(Promise.resolve());
+  function reportShift(report){
+    const auth=headers();
+    queue.current=queue.current.then(async()=>{
+      try{
+        const res=await fetch('/v1/shift',{method:'POST',headers:auth,body:JSON.stringify(report),
+          redirect:'error',signal:AbortSignal.timeout(10000)});
+        if(!res.ok)throw Error();
+        notify('');
+      }catch{notify('Admin update failed. Only your local checklist changed.')}
+    });
+  }
   const [duty,setDuty]=useState(newDuty);
   const chat=view.endsWith('chat');
   const [site, choose] = useState(admin?'':data.hospitals[0].site);
   const rows = data.hospitals;
   const late = Date.now()>Date.parse(data.day+'T00:00:00+05:30')+51*3600000;
   if(role==='staff' && view==='My duty'){
-    return <StaffPortal data={data} site={site} choose={choose} logout={logout} duty={duty} setDuty={setDuty}
-      warning={warning||(late?'Update overdue. Showing the last verified release.':'')} onOperations={open}/>;
+    return <StaffPortal data={data} site={site} choose={choose} logout={async()=>{await queue.current;logout()}} duty={duty} setDuty={setDuty}
+      onRecord={reportShift} warning={syncError||warning||(late?'Update overdue. Showing the last verified release.':'')} onOperations={open}/>;
   }
   const selected = rows.filter(r=>!site || r.site===site);
   const week = selected[0].scores.map((s,i)=>({
@@ -135,9 +149,10 @@ function Dashboard({data, warning,role,logout}) {
       <select aria-label="Hospital" value={site} onChange={e=>choose(e.target.value)}>
       {!chat&&<option value="">All 10 hospitals</option>}{rows.map(r=><option key={r.site} value={r.site}>Hospital {r.site}</option>)}</select>
     </section>
-    <nav aria-label="Workspaces">{views.filter(v=>admin||!['Finance','Patient chat','Data quality'].includes(v)).map(v=><button key={v} aria-pressed={view===v}
+    <nav aria-label="Workspaces">{(admin?[...adminViews,...views]:views.filter(v=>!['Finance','Patient chat','Data quality'].includes(v))).map(v=><button key={v} aria-pressed={view===v}
       onClick={()=>{if(v.endsWith('chat')&&!site)choose(rows[0].site);open(v)}}>{v}</button>)}</nav>
-    {chat?<Chat preview={admin} key={view+site+data.day} site={site} audience={view==='Patient chat'?'patient':'staff'}/>:
+    {admin&&adminViews.includes(view)?<Admin data={data} rows={selected} view={view} choose={choose} open={open}/>:
+    chat?<Chat preview={admin} key={view+site+data.day} site={site} audience={view==='Patient chat'?'patient':'staff'}/>:
       view!=='Overview'?<Detail view={view} selected={selected} week={week}/>:<>
     <div className="metrics">{[
       ['Admissions',num(sum(selected.map(r=>r.admissions)))],

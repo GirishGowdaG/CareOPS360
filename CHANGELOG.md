@@ -1,5 +1,11 @@
 # CareOps 360 change history
 
+## 2027-01-01 | Admin portal 01
+
+Published a network summary, shift attendance, a seven-day duty roster, patient assignments, collections and expense estimates, and operating alerts. The latest staff status and task count are available to admins until the server restarts. Costs use documented sample rates. A persistent attendance store and recorded operating expenses remain outside this demo.
+
+Passed 66 admin views with both fixtures and the daily release, 360 staff views, 80 patient views and 22 API, reporting and planning tests. Checked all 60 staff reporting slots. Observed the existing scheduled task finish successfully at 01:00 IST and verified deployment coverage for ten hospitals and 70 forecasts.
+
 ## 2027-01-01 | Staff portal 01
 
 Published My duty, duty roster, attendance, assigned patients, daily tasks and handover for ten hospitals. Each shift has two fictional coordinators. Shared demo actions last for the current login and reporting day. Real staff records, payroll and patient assignments remain outside this simulation.
