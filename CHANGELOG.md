@@ -1,5 +1,11 @@
 # CareOps 360 change history
 
+## 2027-01-01 | Staff portal 01
+
+Published My duty, duty roster, attendance, assigned patients, daily tasks and handover for ten hospitals. Each shift has two fictional coordinators. Shared demo actions last for the current login and reporting day. Real staff records, payroll and patient assignments remain outside this simulation.
+
+Verified 360 staff views, 60 shift workflows, 80 patient views and 21 API, reporting and planning checks. Walked through a simulated shift in Chrome. Confirmed live role filtering, published frontend files, 70 forecasts and a successful repeat of the upgraded daily worker. The next unattended run remains to be observed.
+
 ## 2027-01-01 | Patient portal
 
 Published eight patient views for ten sites, including file progress, treatment history, appointments, reports, prescription status, billing and help desk. All files are fictional. Verified 80 renders, 30 site/date checks, live patient API scope, published UI checksums and the updated daily worker. Individual identity and real medical records remain outside the shared demo.

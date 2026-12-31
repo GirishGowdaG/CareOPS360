@@ -9,10 +9,31 @@ After Databricks sign-in select a role and enter its separate demo password. On 
 | Login | Hospital access | Chat |
 |---|---|---|
 | Admin | All ten together or individually, including finance and data quality | Both assistants |
-| Hospital staff | Operational dashboards for all ten, excluding finance and data quality | Staff assistant without financial reports |
+| Hospital staff | My duty and operational reports for all ten, excluding finance and data quality | Staff assistant without financial reports |
 | Patient | Select one of ten fictional care files, no internal reports | Patient guide only |
 
 The Windows publisher keeps credentials in a user-protected file and sends only salted password verifiers to the private workspace. The FastAPI server checks the Databricks identity, limits login attempts and validates a 30-minute role session on each request. Sessions live in memory and expire on restart. Reloading clears the browser token. Sign out before switching roles.
+
+## Hospital staff portal
+
+Sign in as **Hospital staff**. In **My duty**, select H01 through H10, then choose a shift and one of its two fictional ward coordinators. The reporting date sets the day for the whole exercise. Times use IST.
+
+| View | What to try |
+|---|---|
+| My duty | Clock in and review your next duty, open work, free beds and lab delays. |
+| Duty roster | Check the next seven days, rest days, total scheduled hours and your shift partner. |
+| Attendance | Compare seven past days of sample hours and late arrivals with the selected shift. Clock actions use scheduled times. |
+| Assigned patients | Review case codes and beds. Mark a case task done or undo it. The daily list updates too. |
+| Daily tasks | Filter open and completed items. Tasks include a briefing, case paperwork, stock or lab review and the ward summary. |
+| Handover | Review outstanding work, confirm handover and clock out. You can reopen the checklist before clocking out. |
+
+To see an incoming handover, confirm a morning handover and switch to the evening shift at the same site, keeping coordinator A or B selected. The **Handover** view shows the previous coordinator's open items separately from the new list. The same applies from evening to night. No messages are sent. The exercise ends after the night shift.
+
+**Hospital operations** opens reports and seven-day forecasts. **Staff chat** opens the existing assistant. Select **My duty** to return. The shared staff login has no access to finance or the patient portal.
+
+The [schedule and assignment model](../hosted/duty.js) rotates four teams through pairs of morning, evening, night and rest days. Shifts start at 06:00, 14:00 and 22:00. A (+1) indicates the next calendar day. The simulation splits each hospital's closing census across two coordinators on each shift. These illustrative cases are independent of the patient portal. No employee records, individual patients or actual time sheets are loaded.
+
+Actions are kept in memory for the current login, separately by reporting day, hospital, shift and coordinator. Switching views and same-day refreshes preserve progress. Signing out, reloading the page or receiving a new reporting day clears it. Run `npm --prefix hosted test` to check 360 staff views and 60 shift workflows alongside the patient tests.
 
 ## Patient portal
 
@@ -24,13 +45,13 @@ Run `npm --prefix hosted test` after installing frontend dependencies to check a
 
 ## What the app shows
 
-The [React client](../hosted/dashboard.jsx) opens on the whole network. Choose H01 through H10 to see daily admissions, bed occupancy, lab turnaround, collections, claim rejection, stock-outs and the next seven days of admissions against the previous week. Forecast totals use stored daily estimates before display rounding. All hospitals have ten beds in this synthetic exercise.
+For Admin, the [React client](../hosted/dashboard.jsx) opens on the whole network. Choose H01 through H10 to see daily admissions, bed occupancy, lab turnaround, collections, claim rejection, stock-outs and the next seven days of admissions against the previous week. Forecast totals use stored daily estimates before display rounding. All hospitals have ten beds in this synthetic exercise.
 
 The [FastAPI server](../hosted/server.py) checks the email supplied by the [Databricks Apps proxy](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/http-headers). Never expose this server directly on a public port. Its identity check depends on the trusted proxy.
 
 The hosted application contains synthetic aggregates and demo guides. The original Next.js application, local Kafka stream, alerts and policy assistant remain on the private network. The hosted app has no connection to the PC's database.
 
-## Ten views
+## Ten operations and chat views
 
 | View | What to check |
 |---|---|
@@ -71,7 +92,7 @@ python -m deployment.online --setup
 python -m deployment.online hosted/build/app.js
 ~~~
 
-After verifying the deployment, upgrade the previous network task to network-online-v4 once. The installer keeps the old worker for rollback and copies the compiled UI into the private worker directory. A Git push alone does not change this directory.
+After verifying the deployment, upgrade the previous network task to network-online-v5 once. The installer keeps the old worker for rollback and copies the compiled UI into the private worker directory. A Git push alone does not change this directory.
 
 ~~~powershell
 .\scripts\upgrade-online.ps1 -Bundle hosted/build/app.js -Install

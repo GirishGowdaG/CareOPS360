@@ -4,15 +4,13 @@ $ErrorActionPreference='Stop'
 $name='CareOps360-H01-Local'
 $homeDir=Join-Path $env:LOCALAPPDATA 'CareOps360'
 $python=Join-Path $homeDir 'runtime\Scripts\python.exe'
-$old=Join-Path $homeDir 'network-v1'
-$root=Join-Path $homeDir 'network-online-v4'
-if ((Test-Path -LiteralPath (Join-Path $homeDir 'network-online-v1')) -and (Get-ScheduledTask -TaskName $name).Actions[0].WorkingDirectory -eq (Join-Path $homeDir 'network-online-v1')) { $old=Join-Path $homeDir 'network-online-v1' }
+$root=Join-Path $homeDir 'network-online-v5'
 $worker=Join-Path $root 'deployment\worker.py'
-if ((Get-ScheduledTask -TaskName $name).Actions[0].WorkingDirectory -eq (Join-Path $homeDir 'network-online-v2')) { $old=Join-Path $homeDir 'network-online-v2' }
-if ((Get-ScheduledTask -TaskName $name).Actions[0].WorkingDirectory -eq (Join-Path $homeDir 'network-online-v3')) { $old=Join-Path $homeDir 'network-online-v3' }
+$previous=@('network-v1','network-online-v1','network-online-v2','network-online-v3','network-online-v4') |
+    ForEach-Object { Join-Path $homeDir $_ }
 if (-not $Install) { Write-Output "Preview upgrade of $name to include online publishing, preserving the trigger."; return }
 $task=Get-ScheduledTask -TaskName $name -TaskPath '\'
-if ($task.State -ne 'Ready' -or $task.Actions.Count -ne 1 -or $task.Actions[0].Execute -ne $python -or $task.Actions[0].WorkingDirectory -ne $old) { throw 'Review existing task before upgrade.' }
+if ($task.State -ne 'Ready' -or $task.Actions.Count -ne 1 -or $task.Actions[0].Execute -ne $python -or $task.Actions[0].WorkingDirectory -notin $previous) { throw 'Review existing task before upgrade.' }
 if (-not (Test-Path -LiteralPath (Join-Path $homeDir 'online.bin'))) { throw 'Run and verify the initial online deployment first.' }
 & (Join-Path $PSScriptRoot 'install-worker.ps1') -Install -Online
 $dest=Join-Path $root 'hosted\app.js'

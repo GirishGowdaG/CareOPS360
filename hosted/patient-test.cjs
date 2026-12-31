@@ -7,7 +7,7 @@ const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname,'dashboard.jsx'),'utf8');
 const {outputFiles} = buildSync({
   stdin:{contents:source.split('createRoot(document')[0]+'\nexport {Patient, demoFile, patientTabs}',loader:'jsx',resolveDir:__dirname},
-  platform:'node',format:'cjs',write:false
+  platform:'node',format:'cjs',bundle:true,packages:'external',write:false
 });
 const testModule={exports:{}};
 new Function('module','require',outputFiles[0].text)(testModule,require);

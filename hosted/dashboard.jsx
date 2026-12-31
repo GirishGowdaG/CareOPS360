@@ -1,4 +1,6 @@
 import React, {useState, useEffect} from 'react';
+import {StaffPortal} from './staff.jsx';
+import {newDuty} from './duty.js';
 import {createRoot} from 'react-dom/client';
 
 const num = n => Math.round(n).toLocaleString('en-US');
@@ -105,10 +107,16 @@ function Detail({view,selected,week}){
 
 function Dashboard({data, warning,role,logout}) {
   const admin=role==='admin';
-  const [view,open]=useState('Overview');
+  const [view,open]=useState(admin?'Overview':'My duty');
+  const [duty,setDuty]=useState(newDuty);
   const chat=view.endsWith('chat');
-  const [site, choose] = useState('');
+  const [site, choose] = useState(admin?'':data.hospitals[0].site);
   const rows = data.hospitals;
+  const late = Date.now()>Date.parse(data.day+'T00:00:00+05:30')+51*3600000;
+  if(role==='staff' && view==='My duty'){
+    return <StaffPortal data={data} site={site} choose={choose} logout={logout} duty={duty} setDuty={setDuty}
+      warning={warning||(late?'Update overdue. Showing the last verified release.':'')} onOperations={open}/>;
+  }
   const selected = rows.filter(r=>!site || r.site===site);
   const week = selected[0].scores.map((s,i)=>({
     day:s.day, count:sum(selected.map(r=>r.scores[i].forecast)),
@@ -116,9 +124,9 @@ function Dashboard({data, warning,role,logout}) {
   }));
   const peak = Math.max(1,...week.flatMap(d=>[d.count,d.prior]));
   const total = sum(week.map(d=>d.count));
-  const late = Date.now()>Date.parse(data.day+'T00:00:00+05:30')+51*3600000;
   return <main>
     <header><div className="brand"><b>✚</b> CareOps <strong>360</strong></div>
+      {!admin&&<button onClick={()=>{if(!site)choose(rows[0].site);setDuty({...duty,tab:'My duty'});open('My duty')}}>My duty</button>}
       <span>{role} / Synthetic data</span><button onClick={logout}>Sign out</button><button onClick={()=>window.dispatchEvent(new Event('sync-report'))}>↻ Refresh</button></header>
     {(warning||late)&&<p role="alert">{warning||'Update overdue. Showing the last verified release.'}</p>}
     <section className="title"><div><small>Daily operations</small>
@@ -289,12 +297,12 @@ function App(){
       await load();
     }catch{note('Unable to sign in. Check your workspace connection.')}finally{wait(false)}
   }
-  if(data)return role==='patient'?<Patient data={data} logout={logout}/>:<Dashboard data={data} role={role} logout={logout}/>;
+  if(data)return role==='patient'?<Patient data={data} logout={logout}/>:<Dashboard key={data.day} data={data} role={role} logout={logout}/>;
   return <main className="login"><section className="panel">
     <div className="brand"><b>+</b>CareOps <strong>360</strong></div>
     <h1>Sign in</h1><p>Choose a demo account for the ten-hospital network.</p>
     <nav>{['admin','staff','patient'].map(r=><button disabled={busy} key={r} aria-pressed={role===r} onClick={()=>{choose(r);note('')}}>{r==='admin'?'Admin':r==='staff'?'Hospital staff':'Patient'}</button>)}</nav>
-    <p>{{admin:'Network reports, finance and both assistants',staff:'Operations, forecasts and staff assistant',patient:'Patient services and help desk'}[role]}</p>
+    <p>{{admin:'Network reports, finance and both assistants',staff:'Duty shifts, attendance, assigned patients, tasks and hospital operations',patient:'Patient services and help desk'}[role]}</p>
     <form onSubmit={login} key={role}><input type="hidden" name="username" autoComplete="username" value={role}/>
     <label htmlFor="pw">Demo password</label>
     <input id="pw" type="password" name="password" autoComplete="current-password" required maxLength={128}/>

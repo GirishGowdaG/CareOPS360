@@ -7,7 +7,7 @@
   "name": "careops360-online",
   "private": true,
   "scripts": {
-    "test": "node patient-test.cjs",
+    "test": "node patient-test.cjs && node staff-test.cjs",
     "build": "esbuild dashboard.jsx --bundle --minify --outfile=build/app.js"
   }
 }

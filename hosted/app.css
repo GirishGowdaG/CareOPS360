@@ -79,3 +79,56 @@ button:disabled{opacity:.65}
 .journey li:before{content:"✓";position:absolute;left:-11px;top:0;width:20px;line-height:20px;text-align:center;color:white;background:#08766d;border-radius:50%;font-size:12px}
 .journey li:last-child:before{content:"•";background:#f8dfaa;color:#734600}
 @media(max-width:800px){.patient .quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.caregrid{display:block}.patient .quick button{padding:12px}.patient .quick strong{font-size:22px}.patient summary span{display:block;float:none}}
+
+/* Staff duty portal */
+.duty button:disabled,.duty input:disabled{cursor:default}
+.duty button:focus-visible,.duty select:focus-visible,.duty input:focus-visible{outline:3px solid #c27600;outline-offset:3px}
+.duty-selectors,.duty-person,.duty-strip,.duty-task{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.duty-selectors label{display:grid;gap:4px;color:#526d6b;font-size:13px;font-weight:600}
+.duty-selectors select{color:#113737;font-size:15px;font-weight:400}
+.duty-strip{background:#075e59;color:white;justify-content:space-between;border-radius:16px;padding:20px 24px}
+.duty-strip span,.duty-task span,.duty-case span{display:block}
+.duty-strip span{color:#d2f5ee}
+.duty-strip button{color:#075e59;font-weight:600}
+.duty-icon{border-radius:50%;display:grid;place-items:center;background:#c8eee3;color:#075e59;font-size:22px;font-weight:700;width:46px;height:46px}
+.duty-stats,.duty-columns,.duty-week,.duty-case{display:grid;gap:14px}
+.duty-stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:16px}
+.duty-stats button{display:grid;text-align:left;border-radius:14px;border-color:#d6e4e0;padding:16px 18px;gap:3px}
+.duty-stats strong{font-size:clamp(21px,2.2vw,27px);line-height:1.25;letter-spacing:-.7px}
+.duty-stats button span:first-child{color:#067167;font-weight:600}
+.duty-columns{grid-template-columns:1.3fr 1fr;align-items:start}
+.duty-week{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:18px 0}
+.duty-week div{display:grid;align-content:start;border-radius:10px;background:#f3f7f6;padding:12px 8px;gap:6px;text-align:center}
+.duty-week div:first-child{background:#d7f1ea}
+.duty-week span{font-size:13px}
+.duty-progress{margin:14px 0}
+.duty-progress progress{accent-color:#08766d;flex:1;min-width:80px;max-width:100%;height:14px}
+.duty-link{border:none;color:#07685d;padding:4px 0;font-size:14px;font-weight:600}
+.duty .panel .duty-primary{background:#075e59;color:white}
+.duty .panel .duty-primary:hover{background:#034c48}
+.duty-row,.duty-task,.duty-case{padding:14px 0;border-bottom:1px solid #e2edea}
+.duty-row:last-child,.duty-task:last-child,.duty-case:last-child{border-bottom:0;padding-bottom:0}
+.duty-case{grid-template-columns:1fr 3fr auto;align-items:center}
+.duty-task{flex-wrap:nowrap;gap:12px}
+.duty-task input{margin:0;accent-color:#08766d;width:20px;height:20px;flex-shrink:0}
+.duty-task:has(input:enabled),.duty-task input:enabled{cursor:pointer}
+.duty-task input:checked+div b{color:#526d6b;text-decoration:line-through}
+.duty-task>span{margin-left:auto;white-space:nowrap}
+@media(max-width:900px){
+  .duty-week{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .duty-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .duty-columns{display:block}
+}
+@media(max-width:650px){
+  .duty header,.duty nav,.duty-stats,.duty-selectors{gap:7px}
+  .duty header .brand{width:100%}
+  .duty header button,.duty nav button{font-size:13px;padding:7px 8px}
+  .duty-selectors label{flex:1}
+  .duty-selectors select{font-size:14px;padding:8px}
+  .duty-strip,.duty-stats button{padding:12px}
+  .duty-strip .line{width:100%;border-top:1px solid #ffffff55;padding-top:10px}
+  .duty-week{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .duty-case{grid-template-columns:1fr auto}
+  .duty-case>div:nth-child(2){grid-row:2;grid-column:1/-1}
+  .duty-task,.duty-task span,.duty-stats span{font-size:13px}
+}
