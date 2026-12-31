@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      PYTHONPATH: src
+      PYTHONPATH: ${{ github.workspace }}/src
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
@@ -25,13 +25,20 @@ jobs:
           node-version: '24'
       - run: python -m pip install -r requirements-services.lock && python -m pip check
       - run: python -m ruff check . && python -m ruff format --check . && python -m mypy src/careops360
-      - run: node tests/demo.cjs && python -m pytest -q --cov=careops360 && python -m pytest -q integration/test_api.py
+      - run: node tests/demo.cjs
+      - run: |
+          python -m pytest -q --cov=careops360 | tee /tmp/unit.log || {
+            grep '^FAILED tests/' /tmp/unit.log | cut -d' ' -f2 | sed 's/^/::error::/'
+            exit 1
+          }
+        shell: bash
+      - run: python -m pytest -q integration/test_api.py
       - run: npm --prefix web ci --ignore-scripts && npm --prefix web run build
   services:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     env:
-      PYTHONPATH: src
+      PYTHONPATH: ${{ github.workspace }}/src
       CAREOPS_ISOLATED_TEST: '1'
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
@@ -46,10 +53,16 @@ jobs:
           set -eu
           export PG_BOOTSTRAP_PASSWORD="$(openssl rand -hex 24)"
           stack() { docker compose --env-file infra/images.env -f infra/compose.yaml "$@"; }
-          stack up -d --wait --wait-timeout 150
+          stack run --rm --no-deps --user 0:0 --entrypoint chown kafka 1000:1000 /tmp/kraft-combined-logs
+          stack up -d --wait --wait-timeout 150 || { echo "::error::Container startup failed"; stack ps -a; exit 1; }
           for i in {1..20}; do
             if stack exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --list; then break; fi
+            if [ "$i" = 20 ]; then echo "::error::Kafka readiness failed"; exit 1; fi
             sleep 2
           done
           stack exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --topic careops360.stays.v1 --partitions 1 --replication-factor 1
-          python -m integration.real_stack
+          python -m integration.real_stack 2> /tmp/integration.err || {
+            cat /tmp/integration.err
+            grep -E '^  File ".*/(integration|services)/|^[A-Za-z.]+(Error|Exception|Violation|Privilege|Table|Column|Function):' /tmp/integration.err | sed 's/^/::error::/'
+            exit 1
+          }
