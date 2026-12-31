@@ -1,0 +1,9 @@
+pydantic>=2.10,<3
+httpx>=0.28,<1
+psycopg[binary]>=3.2,<4
+deltalake==1.2.1
+pyarrow==22.0.0
+scikit-learn==1.7.2
+mlflow-skinny>=3.10,<4
+sqlalchemy==2.0.45
+alembic==1.17.2

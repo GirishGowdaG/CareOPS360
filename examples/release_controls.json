@@ -1,0 +1,4 @@
+[
+ {"stays":9,"occupied":9,"paise":100000,"rows":{"events":10,"csv":14,"postgres":10,"json":14,"rest":2}},
+ {"stays":10,"occupied":9,"paise":100000,"rows":{"events":13,"csv":15,"postgres":10,"json":14,"rest":2}}
+]

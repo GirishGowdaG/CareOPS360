@@ -1,5 +1,9 @@
 # CareOps 360 change history
 
+## 2026-12-31 | Five sources, Delta controls and local policy generation
+
+Added scoped guide retrieval, two local model checks, separate data dependencies and an H01 batch exercise. Four reporting tests passed locally. The integration workflow uses disposable Linux storage for Delta, separate from the Databricks workspace.
+
 ## 2026-12-31 | Live workflow verification
 
 GitHub Actions run 52990835668 passed both jobs. Chrome recovered after an interrupted stream and displayed four changes from Kafka through PostgreSQL, FastAPI and Next.js. Scoped policy tests used real pgvector with fixed model responses. Recorded eight passing scenarios and 18 open requirements in the [tracker](docs/acceptance.csv).
