@@ -1,5 +1,5 @@
 import React, {useState, useEffect} from 'react';
-import {Admin, adminViews} from './admin.jsx';
+import {Admin, AdminNav, adminViews} from './admin.jsx';
 import {StaffPortal} from './staff.jsx';
 import {newDuty} from './duty.js';
 import {createRoot} from 'react-dom/client';
@@ -143,15 +143,16 @@ function Dashboard({data, warning,role,logout}) {
       {!admin&&<button onClick={()=>{if(!site)choose(rows[0].site);setDuty({...duty,tab:'My duty'});open('My duty')}}>My duty</button>}
       <span>{role} / Synthetic data</span><button onClick={logout}>Sign out</button><button onClick={()=>window.dispatchEvent(new Event('sync-report'))}>↻ Refresh</button></header>
     {(warning||late)&&<p role="alert">{warning||'Update overdue. Showing the last verified release.'}</p>}
-    <section className="title"><div><small>Daily operations</small>
+    <section className="title"><div><small>{admin?'Administration':'Daily operations'}</small>
       <h1>{site?'Hospital '+site:'Hospital network'}</h1>
       <span>Reporting date · {dateLabel(data.day,{day:'numeric',month:'long',year:'numeric'})} IST</span></div>
       <select aria-label="Hospital" value={site} onChange={e=>choose(e.target.value)}>
-      {!chat&&<option value="">All 10 hospitals</option>}{rows.map(r=><option key={r.site} value={r.site}>Hospital {r.site}</option>)}</select>
+      {(!chat||admin)&&<option value="">All 10 hospitals</option>}{rows.map(r=><option key={r.site} value={r.site}>Hospital {r.site}</option>)}</select>
     </section>
-    <nav aria-label="Workspaces">{(admin?[...adminViews,...views]:views.filter(v=>!['Finance','Patient chat','Data quality'].includes(v))).map(v=><button key={v} aria-pressed={view===v}
-      onClick={()=>{if(v.endsWith('chat')&&!site)choose(rows[0].site);open(v)}}>{v}</button>)}</nav>
+    {admin?<AdminNav view={view} open={open}/>:<nav aria-label="Workspaces">{views.filter(v=>!['Finance','Patient chat','Data quality'].includes(v)).map(v=><button key={v} aria-pressed={view===v}
+      onClick={()=>{if(v.endsWith('chat')&&!site)choose(rows[0].site);open(v)}}>{v}</button>)}</nav>}
     {admin&&adminViews.includes(view)?<Admin data={data} rows={selected} view={view} choose={choose} open={open}/>:
+    chat&&!site?<p className="notice">Select a hospital above to preview this assistant.</p>:
     chat?<Chat preview={admin} key={view+site+data.day} site={site} audience={view==='Patient chat'?'patient':'staff'}/>:
       view!=='Overview'?<Detail view={view} selected={selected} week={week}/>:<>
     <div className="metrics">{[
@@ -317,7 +318,7 @@ function App(){
     <div className="brand"><b>+</b>CareOps <strong>360</strong></div>
     <h1>Sign in</h1><p>Choose a demo account for the ten-hospital network.</p>
     <nav>{['admin','staff','patient'].map(r=><button disabled={busy} key={r} aria-pressed={role===r} onClick={()=>{choose(r);note('')}}>{r==='admin'?'Admin':r==='staff'?'Hospital staff':'Patient'}</button>)}</nav>
-    <p>{{admin:'Network reports, finance and both assistants',staff:'Duty shifts, attendance, assigned patients, tasks and hospital operations',patient:'Patient services and help desk'}[role]}</p>
+    <p>{{admin:'Hospital performance, staffing, capacity, finances and operational alerts',staff:'Duty shifts, attendance, assigned patients, tasks and hospital operations',patient:'Patient services and help desk'}[role]}</p>
     <form onSubmit={login} key={role}><input type="hidden" name="username" autoComplete="username" value={role}/>
     <label htmlFor="pw">Demo password</label>
     <input id="pw" type="password" name="password" autoComplete="current-password" required maxLength={128}/>

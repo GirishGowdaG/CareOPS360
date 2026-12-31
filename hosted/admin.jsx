@@ -2,6 +2,32 @@ import React, {useState} from 'react';
 import {plan, shifts} from './duty.js';
 
 export const adminViews = ['Network summary','Attendance','Duty shifts','Patients','Revenue & expenses','Alerts'];
+// Each section opens its main report. Keep specialist tools out of the primary bar.
+export const sections = {
+  Summary: {'Network summary':'Network summary'},
+  Workforce: {Attendance:'Shift attendance','Duty shifts':'Seven-day duty roster'},
+  Capacity: {Patients:'Patient census','ML forecast':'Seven-day admissions forecast','Patient flow':'Length of stay and trends'},
+  Finance: {'Revenue & expenses':'Collections and estimated costs',Finance:'Invoices and insurance claims'},
+  Operations: {Alerts:'Alerts',Labs:'Laboratory delays',Inventory:'Stock levels',Maintenance:'Equipment services',
+    'Data quality':'Release checks','Staff chat':'Staff assistant preview','Patient chat':'Patient assistant preview'}
+};
+
+export function AdminNav({view,open}) {
+  const active = Object.keys(sections).find(name => Object.hasOwn(sections[name],view));
+  const reports = sections[active];
+  return <>
+    <nav className="admin-nav" aria-label="Administration">
+      {Object.entries(sections).map(([name,group]) =>
+        <button key={name} aria-pressed={name===active} onClick={()=>open(Object.keys(group)[0])}>{name}</button>)}
+    </nav>
+    {Object.keys(reports).length>1 && <label className="admin-report">Report
+      <select value={view} onChange={e=>open(e.target.value)}>
+        {Object.entries(reports).map(([id,title])=><option key={id} value={id}>{title}</option>)}
+      </select>
+    </label>}
+  </>;
+}
+
 const count = n => Math.round(n).toLocaleString('en-IN');
 const cash = n => '₹' + count(n);
 const sum = (rows, key) => rows.reduce((s,r) => s + r[key], 0);
@@ -63,9 +89,9 @@ export function Admin({data,rows,view,choose,open}) {
     ['Estimated expenses',cash(total('cost')),cash(total('net'))+' after costs','Revenue & expenses']
   ];
   return <div className="admin">
-    <div className="duty-stats">{cards.map(([name,val,detail,target]) =>
-      <button key={name} onClick={()=>open(target)}><span>{name} ↗</span><strong>{val}</strong><span>{detail}</span></button>)}</div>
     {summary && <>
+      <div className="duty-stats">{cards.map(([name,val,detail,target]) =>
+      <button key={name} onClick={()=>open(target)}><span>{name} ↗</span><strong>{val}</strong><span>{detail}</span></button>)}</div>
       <div className="line admin-strip">
         <b>{sites.length===1?sites[0].site:'All hospitals'} · {total('free')} beds free</b>
         <button onClick={()=>open('Duty shifts')}>{sites.length*6} scheduled shifts</button>
@@ -94,12 +120,14 @@ export function Admin({data,rows,view,choose,open}) {
       <Grid title="Daily patient flow" heads={['Site','Admissions','Discharges','Occupied','Free','Next 7 days forecast']}
         items={sites.map(h=>[siteLink(h),h.admissions,h.discharges,h.occupied,h.free,count(h.forecast)])}
         caption="Each case is counted once per site using the closing census."/>
+      <details className="admin-cases"><summary>View individual bed assignments by shift</summary>
       <div className="line admin-strip"><b>Assigned cases</b><select value={shift} aria-label="Assignment shift"
         onChange={e=>setShift(Number(e.target.value))}>{shifts.slice(0,3).map((s,i)=><option key={s} value={i}>{s}</option>)}</select></div>
       <Grid title="Bed assignments" heads={['Site','Case','Bed','Coordinator','Coordination task']}
         items={sites.flatMap(h=>h.teams.filter(m=>m.current.shift===shift).flatMap(m=>m.patients.map(p=>
           [siteLink(h),p.id,p.bed,m.staff.name+' · '+m.staff.id,p.action])))}
         caption="Fictional assignments from the staff dashboard. No individual medical histories are loaded."/>
+      </details>
     </>}
     {view==='Revenue & expenses' && <>
       <p className="notice">Collections less estimated costs · <b>{cash(total('net'))}</b> across {sites.length} sites. Outstanding invoices · {cash(total('billed')-total('paid'))}.</p>

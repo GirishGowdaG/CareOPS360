@@ -39,7 +39,19 @@ for(const row of data.hospitals){
   assert.equal(h.teams.reduce((s,m)=>s+m.patients.length,0),row.occupied*3);
 }
 const home = role => renderToStaticMarkup(React.createElement(mod.exports.Dashboard,{data,role}));
-assert.ok(home('admin').includes('Hospital comparison'));
+const landing=home('admin');
+assert.ok(landing.includes('Hospital comparison'));
+assert.ok(!/Patient chat|Staff chat|assistant preview|Workspaces|>Overview</.test(landing));
+const {sections,AdminNav}=mod.exports;
+assert.deepEqual(Object.keys(sections),['Summary','Workforce','Capacity','Finance','Operations']);
+const reports=Object.values(sections).flatMap(group=>Object.keys(group));
+assert.equal(new Set(reports).size,15);
+for(const view of reports){
+  const html=renderToStaticMarkup(React.createElement(AdminNav,{view}));
+  assert.equal((html.match(/<button/g)||[]).length,5);
+  assert.equal((html.match(/aria-pressed="true"/g)||[]).length,1);
+  if(view!=='Network summary')assert.ok(html.replaceAll('&amp;','&').includes('value="'+view+'" selected=""'));
+}
 assert.ok(home('staff').includes('My duty'));
 assert.ok(!home('staff').includes('Revenue &amp; expenses'));
 assert.equal(renders,66);

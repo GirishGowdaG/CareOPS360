@@ -18,16 +18,17 @@ The Windows publisher keeps credentials in a user-protected file and sends only 
 
 Sign in as **Admin** to see the ten hospitals together. Choose H01 through H10 to narrow the reports. Select **All 10 hospitals** to compare sites again. The existing operations reports, forecasts, finance, data checks and both assistants remain available.
 
-| View | What to check |
-|---|---|
-| Network summary | Compare beds, shift reports, receipts, estimated costs and alerts. Select a card to explore. |
-| Attendance | See clock-ins, completed tasks, handovers and clock-outs. Filter to reported shifts. |
-| Duty shifts | Choose one of seven dates and compare morning, evening and night coverage. |
-| Patients | Compare admissions and discharges and check fictional bed assignments by shift. |
-| Revenue & expenses | Compare billed and collected amounts with illustrative costs in INR. |
-| Alerts | Open site reports for low bed availability, empty stock, lab delays, rejected claims and upcoming service. |
+Choose a section, then use **Report** to switch between related details. The hospital filter stays in place.
 
-To demonstrate attendance, sign in as staff, clock in and complete a task. Sign out, sign in as admin and select **Attendance**. If already signed in elsewhere, use Refresh or wait for the five-minute refresh. No report means the simulation has no update for that slot. It does not mean the coordinator was absent.
+| Section | What to check |
+|---|---|
+| Summary | Compare all sites on one screen. Select a card to explore beds, staffing, collections or estimated costs. |
+| Workforce | Review attendance, handovers and completed tasks or switch to the seven-day duty roster. |
+| Capacity | Compare admissions, discharges, free beds, forecasts and length of stay. Expand the bed assignments only when needed. |
+| Finance | Compare collections with estimated costs or review invoices and insurance claims. |
+| Operations | Review alerts first. The report menu also includes lab delays, stock, maintenance, release checks and assistant previews. Choose a hospital to use an assistant. |
+
+To demonstrate attendance, sign in as staff, clock in and complete a task. Sign out, sign in as admin and select **Workforce**. If already signed in elsewhere, use Refresh or wait for the five-minute refresh. No report means the simulation has no update for that slot. It does not mean the coordinator was absent.
 
 Only the staff demo can post a shift summary. The app keeps one status and completed task count per hospital, shift and coordinator in server memory until restart or redeployment. The most recent update wins across shared logins. Scheduled IST times illustrate attendance. The dashboard does not track real time sheets or payroll.
 
@@ -111,7 +112,7 @@ python -m deployment.online --setup
 python -m deployment.online hosted/build/app.js
 ~~~
 
-After verifying the deployment, upgrade the previous network task to network-online-v6 once. The installer keeps the old worker for rollback and copies the compiled UI into the private worker directory. A Git push alone does not change this directory.
+After verifying the deployment, upgrade the previous network task to network-online-v7 once. The installer keeps the old worker for rollback and copies the compiled UI into the private worker directory. A Git push alone does not change this directory.
 
 ~~~powershell
 .\scripts\upgrade-online.ps1 -Bundle hosted/build/app.js -Install

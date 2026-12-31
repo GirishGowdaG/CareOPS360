@@ -1,5 +1,9 @@
 # CareOps 360 change history
 
+## 2027-01-01 | Admin portal 02
+
+Reduced 16 primary admin tabs to five sections. Removed the duplicate overview, grouped detailed reports, moved assistant previews under Operations and collapsed bed assignments. Checked all 15 report selections, 66 admin views with both fixtures and release data, 360 staff views and 80 patient views. Expense and attendance simulations remain unchanged.
+
 ## 2027-01-01 | Admin portal 01
 
 Published a network summary, shift attendance, a seven-day duty roster, patient assignments, collections and expense estimates, and operating alerts. The latest staff status and task count are available to admins until the server restarts. Costs use documented sample rates. A persistent attendance store and recorded operating expenses remain outside this demo.
