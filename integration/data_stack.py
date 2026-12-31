@@ -1,5 +1,3 @@
-from integration.fixture import config, feeds
-
 """A disposable database populated by real_stack, followed by two frozen H01 exports."""
 
 import json
@@ -13,12 +11,14 @@ from urllib.parse import parse_qs, urlparse
 
 import psycopg
 
-from pipeline.extract import encode, extract, parse, verify
+from integration.fixture import config, feeds
+from pipeline.extract import encode, extract, movements, parse, verify
 from pipeline.release import current, promote, read, release, validate
 
 
 class Pharmacy(BaseHTTPRequestHandler):
     attempts = 0
+    truncate = False
 
     def do_GET(self):
         type(self).attempts += 1
@@ -38,7 +38,14 @@ class Pharmacy(BaseHTTPRequestHandler):
         self.send_response(200)
         self.end_headers()
         self.wfile.write(
-            encode({"rows": [row], "total": 2, "start": index, "next": 1 if index == 0 else None})
+            encode(
+                {
+                    "rows": [row],
+                    "total": 2,
+                    "start": index,
+                    "next": 1 if index == 0 and not self.truncate else None,
+                }
+            )
         )
 
 
@@ -54,6 +61,11 @@ def exercise(db, root, port):
     db.execute(
         "CREATE TEMP TABLE source_patients AS SELECT i seq,'H01' site,'P'||i patient,false deleted FROM generate_series(1,10) i"
     )
+    Pharmacy.truncate = True
+    try:
+        rejected(ValueError, movements, port)
+    finally:
+        Pharmacy.truncate = False
     settings = config()
     controls = parse(Path("examples/release_controls.json").read_bytes())
     lake = root / "lake"

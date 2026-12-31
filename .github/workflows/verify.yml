@@ -87,6 +87,7 @@ jobs:
             grep -E '^  File ".*/(integration|pipeline)/|^[A-Za-z_.]+(Error|Exception|Violation|Privilege|Table|Column|Function):' /tmp/data.err | cut -c1-240 | sed 's/^/::error::/'
             exit 1
           }
+          python -m integration.published
           stack exec -T db createdb -U postgres restored_lab
           set -o pipefail
           stack exec -T db pg_dump -U postgres --format=custom careops | stack exec -T db pg_restore -U postgres --exit-on-error -d restored_lab

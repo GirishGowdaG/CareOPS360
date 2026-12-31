@@ -4,7 +4,7 @@ import random
 from collections import Counter
 from datetime import date
 
-from pipeline.forecast import DAY, SITES, features, train
+from pipeline.forecast import DAY, SITES, features, train, verify_scores
 from pipeline.release import freeze, read
 
 
@@ -66,4 +66,10 @@ def exercise_forecast(root, active):
     again = train(root, source, cutoff, active["digest"])
     assert len({row["run_id"] for row in scores + again}) == 1
     assert sum(r["site"] == "H01" for r in again) == 7
+    try:
+        verify_scores([r for r in scores if r["site"] != "H10"], cutoff)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("missing hospital accepted")
     return scores

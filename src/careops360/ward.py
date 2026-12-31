@@ -99,6 +99,6 @@ class Ward:
         before = self.occupied
         self.stays[event.encounter_id] = Stay(event.source_version, target)
         self.seen[event.event_id] = event.canonical()
-        if before * 100 < self.threshold * len(self.staffed) <= self.occupied * 100:
+        if before * 100 <= self.threshold * len(self.staffed) < self.occupied * 100:
             self.alerts.append(event.event_id)
         return "applied"

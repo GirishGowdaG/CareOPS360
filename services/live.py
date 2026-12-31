@@ -125,7 +125,7 @@ def apply_event(db, e):
         db.execute(
             "INSERT INTO co.alerts(site,kind,incident) VALUES(%s,'capacity',%s)", (site, e.event_id)
         )
-    elif ward.occupied * 100 < threshold[0] * len(beds):
+    elif ward.occupied * 100 <= threshold[0] * len(beds):
         db.execute(
             "UPDATE co.alerts SET resolved=now() WHERE site=%s AND kind='capacity' AND resolved IS NULL",
             (site,),

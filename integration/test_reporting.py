@@ -133,3 +133,17 @@ def test_six_cases():
         result = reconcile(events, records, {"B09", "B10"})
         assert bool(result.held) == (n == 0)
         assert [s.version for s in result.confirmed] == ([n] if n else [])
+
+
+def test_threshold_equality():
+    from pathlib import Path
+
+    from careops360.ward import Ward
+
+    ward = Ward("H01", {f"B{i:02}" for i in range(1, 11)}, 80)
+    lines = Path("examples/H01_flow.jsonl").read_bytes().splitlines()
+    for raw in lines[:8]:
+        assert ward.apply(decode(raw)) == "applied"
+    assert not ward.alerts
+    assert ward.apply(decode(lines[8])) == "applied"
+    assert len(ward.alerts) == 1

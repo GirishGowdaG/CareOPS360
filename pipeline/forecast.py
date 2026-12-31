@@ -117,6 +117,10 @@ def train(root, source, cutoff, release):
                         split.append((x, label[0], when))
     if len(next_week) != 70 or not training or not validation or not testing:
         raise ValueError("missing feed or cold start")
+    if not max(r[2] for r in training) < min(r[2] for r in validation) or not max(
+        r[2] for r in validation
+    ) < min(r[2] for r in testing):
+        raise ValueError("overlapping target dates")
     model = RandomForestRegressor(n_estimators=24, max_depth=9, random_state=SEED, n_jobs=1)
     model.fit([r[0] for r in training], [r[1] for r in training])
     val, _ = evaluate(validation, model)
