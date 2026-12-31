@@ -1,5 +1,9 @@
 # CareOps 360 change history
 
+## 2026-12-31 | Live checks and daily alerts
+
+Verified Kafka, PostgreSQL, pgvector installation and Mailpit on GitHub Actions run 52989320638. Added daily threshold tracking, recovery, a repeat-safe acknowledgement and HTTP integration checks. The daily rules accept prepared controls. Source extraction remains open.
+
 ## 2026-12-31 | Steps 02B, 02C and 10 | Isolated integration checks
 
 Pinned four registry manifests and added separate package and service jobs. The service exercise requires a fresh runner and reads no repository secrets. CI outcome must be checked separately before acceptance.

@@ -135,10 +135,15 @@ def acknowledge(id: int, user=AUTH):
     site = require(user, {"operations"})
     with connection() as db:
         row = db.execute(
-            """UPDATE co.alerts SET actor=coalesce(actor,%s),acknowledged=coalesce(acknowledged,now())
-        WHERE site=%s AND id=%s RETURNING actor,acknowledged""",
+            """UPDATE co.alerts SET actor=%s,acknowledged=now()
+        WHERE site=%s AND id=%s AND acknowledged IS NULL RETURNING actor,acknowledged""",
             (user[0], site, id),
         ).fetchone()
+        if not row:
+            row = db.execute(
+                "SELECT actor,acknowledged FROM co.alerts WHERE site=%s AND id=%s",
+                (site, id),
+            ).fetchone()
         if not row:
             raise HTTPException(404)
         return {"actor": row[0], "at": row[1]}
