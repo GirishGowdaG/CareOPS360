@@ -8,10 +8,8 @@ const assert = require('node:assert/strict');
   try {
     const page = await browser.newPage();
     let requests = 0;
-    await page.route('**/v1/live/events', route => {
-      requests++;
-      return requests === 1 ? route.abort() : route.continue();
-    });
+    page.on('request', req => { if(req.url().endsWith('/v1/live/events')) requests++; });
+    await page.route('**/v1/live/events', route => route.abort(), {times:1});
     await page.goto('http://127.0.0.1:3000');
     await page.getByLabel('Access token').fill((await input.next()).value);
     await page.getByRole('button',{name:'Continue'}).click();
@@ -22,7 +20,14 @@ const assert = require('node:assert/strict');
     console.log('ready');
     for (const target of [8,9,9,8]) {
       const seq = (await input.next()).value;
-      await page.locator('article').filter({has:page.getByText('seq',{exact:true})}).getByText(seq,{exact:true}).waitFor({timeout:15000});
+      try {
+        await page.locator('h2[data-sequence="'+seq+'"]').waitFor({timeout:15000});
+      } catch(err) {
+        const actual = await page.locator('h2').getAttribute('data-sequence',{timeout:1000});
+        const connected = await page.getByText('Connected',{exact:true}).isVisible();
+        console.error('BrowserError: wanted '+seq+' received '+actual+' requests '+requests+' connected '+connected);
+        throw err;
+      }
       await count(target);
       console.log('seen');
     }

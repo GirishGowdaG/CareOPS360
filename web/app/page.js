@@ -77,7 +77,7 @@ export default function Home(){
     <section><small>{view==='Capacity'?'Live census':view==='Policy'?'Approved sources':view==='Alerts'?'Operations':'Published reports'}</small><h1>{view}</h1>
     {view==='Policy'&&<form onSubmit={e=>{e.preventDefault();request({question:new FormData(e.currentTarget).get('question')})}}><input name="question" aria-label="Question" minLength={3} maxLength={500} placeholder="Who reviews a capacity alert?" required/><button>Ask</button></form>}
     <p role="status">{status}</p>
-    {data&&view==='Capacity'&&<><h2>{data.occupied} of {data.staffed} beds occupied</h2><progress max={data.staffed} value={data.occupied}/></>}
+    {data&&view==='Capacity'&&<><h2 data-sequence={data.seq}>{data.occupied} of {data.staffed} beds occupied</h2><progress max={data.staffed} value={data.occupied}/></>}
     {data&&(view==='Alerts'&&data.length?data.map(row=><article key={row.id}><Fields value={row}/>{!row.acknowledged&&<button onClick={()=>request({id:row.id})}>Acknowledge {row.id}</button>}</article>):<Fields value={data}/>)}
     </section></>}</main>
 }

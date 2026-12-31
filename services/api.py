@@ -60,7 +60,9 @@ def connection():
 @app.middleware("http")
 async def private(request: Request, call_next):
     response = await call_next(request)
-    response.headers["Cache-Control"] = "no-store"
+    response.headers["Cache-Control"] = (
+        "no-store, no-transform" if request.url.path == "/v1/live/events" else "no-store"
+    )
     return response
 
 
