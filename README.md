@@ -2,7 +2,7 @@
 
 ## Completion branch • 31 December 2026
 
-Start with the [execution record and runbook](docs/continuation.md) and the [acceptance tracker](docs/acceptance.csv). The Python ward and batch rules, FastAPI contract tests, Next.js production build and isolated Databricks replay check have run. The local service adapters and cross-system flows still need live verification. Use synthetic data only.
+Start with the [execution record and runbook](docs/continuation.md) and the [acceptance tracker](docs/acceptance.csv). GitHub Actions verified Kafka replay, PostgreSQL, all 12 HTTP routes, two Mailpit messages and scoped pgvector queries. Reports use synthetic fixtures and the vector test uses fixed embeddings. The Databricks lab ran separately. Full warehouse integration and local model verification remain open.
 
 A learning project for hospital operations and revenue reporting across ten fictional hospitals in India. The first example starts at hospital H01 with synthetic data. The four planned capabilities are live bed occupancy, daily reconciliation, seven-day admission forecasts and answers grounded in approved policy documents.
 

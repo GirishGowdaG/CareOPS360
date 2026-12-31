@@ -1,5 +1,9 @@
 # CareOps 360 change history
 
+## 2026-12-31 | Live workflow verification
+
+GitHub Actions run 52990835668 passed both jobs. Chrome recovered after an interrupted stream and displayed four changes from Kafka through PostgreSQL, FastAPI and Next.js. Scoped policy tests used real pgvector with fixed model responses. Recorded eight passing scenarios and 18 open requirements in the [tracker](docs/acceptance.csv).
+
 ## 2026-12-31 | Live checks and daily alerts
 
 Verified Kafka, PostgreSQL, pgvector installation and Mailpit on GitHub Actions run 52989320638. Added daily threshold tracking, recovery, a repeat-safe acknowledgement and HTTP integration checks. The daily rules accept prepared controls. Source extraction remains open.
