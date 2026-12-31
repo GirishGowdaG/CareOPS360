@@ -4,7 +4,7 @@ CareOps 360 is a hospital operations demo using synthetic data. It combines a li
 
 ## Online dashboard
 
-Open **careops360-network** in Databricks Apps and sign in with the workspace owner account. The private React and FastAPI dashboard shows all ten hospitals and seven days of forecasts. The Windows task publishes each new daily report. Free Edition can stop the app after 24 hours. See the [access and deployment guide](docs/online-dashboard.md).
+Open **careops360-network** in Databricks Apps and sign in with the workspace owner account. The private React and FastAPI app covers ten synthetic hospitals. Explore patient flow, labs, finance, inventory, a simulated maintenance calendar, seven-day ML forecasts and data quality. Try separate patient and staff chats with source citations. The Windows task publishes each new daily report. Free Edition can stop the app after 24 hours. See the [access and deployment guide](docs/online-dashboard.md).
 
 ## Daily operations
 

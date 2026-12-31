@@ -13,10 +13,19 @@ from deployment.bootstrap import connect
 from deployment.client import HOME, client, load, store
 from deployment.daily import sha
 from pipeline.extract import encode
+from pipeline.insights import insights
 from pipeline.network import SITES, calculate, generate, verify_scores
 
 NAME = "careops360-network"
-FILES = ("app.yaml", "requirements.txt", "server.py", "index.html", "app.css")
+FILES = (
+    "app.yaml",
+    "requirements.txt",
+    "server.py",
+    "index.html",
+    "app.css",
+    "assistant.py",
+    "guide.json",
+)
 
 
 def snapshot(cp):
@@ -42,6 +51,7 @@ def snapshot(cp):
         hospitals.append(
             {
                 **metrics[site],
+                **insights(site, day, feeds[site], metrics[site]),
                 "scores": [
                     {
                         "day": r["day"],
@@ -60,6 +70,17 @@ def publish(bundle):
     cfg = load("online.bin")
     assets = {f: (Path("hosted") / f).read_bytes() for f in FILES}
     assets["app.js"] = bundle.read_bytes()
+    grants = load("chat-access.bin") if (HOME / "chat-access.bin").is_file() else {}
+    for email, grant in grants.items():
+        if (
+            email != email.casefold()
+            or "@" not in email
+            or set(grant) != {"role", "site"}
+            or grant["role"] not in {"patient", "staff"}
+            or grant["site"] not in SITES
+        ):
+            raise ValueError("Invalid private chat access mapping")
+    assets["chat-access.json"] = encode(grants)
     fingerprint = sha(encode({k: sha(v) for k, v in assets.items()}))
     if cfg.get("digest") == cp["digest"] and cfg.get("build") == fingerprint:
         logging.getLogger("daily").info("Online release already published %s", cp["day"])

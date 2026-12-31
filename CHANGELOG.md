@@ -1,5 +1,9 @@
 # CareOps 360 change history
 
+## 2026-12-31 | Online dashboard 02
+
+Published eight operating views and two chat views across ten synthetic sites. Added 30 simulated equipment service dates and role-specific retrieval with a cited fallback. The signed-in Chrome app showed the network totals, equipment register and forecast table. Both chats returned model answers with sources. Verified 108 local render combinations, 30 unit tests, 65 subtests, 12 API and reporting tests and a same-day Windows task repeat. No chat-only accounts were assigned. The first unattended daily run remains pending.
+
 ## 2026-12-31 | Online dashboard 01
 
 Deployed an owner-restricted React and FastAPI app on Databricks Free Edition with ten synthetic sites and 70 predictions. Connected the existing Windows task and verified a same-day repeat with result 0. Ten API and reporting tests passed and the locked React rebuild matched the deployed bundle. The first overnight update is pending. See [online operations](docs/online-dashboard.md) for access and free compute limits.

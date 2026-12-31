@@ -1,0 +1,76 @@
+{
+  "patient": [
+    [
+      "Registration",
+      "register registration reception check in appointment appointments booking book reschedule OPD outpatient",
+      "Start at the reception desk. Ask the registration team to confirm your appointment and direct you to the correct department."
+    ],
+    [
+      "Billing",
+      "bill billing invoice invoices payment receipt charges refund cost",
+      "Ask the billing desk for an itemised invoice or a receipt. Resolve payment questions with the cashier through the hospital’s official channel."
+    ],
+    [
+      "Insurance",
+      "insurance claim claims cashless insurer coverage",
+      "Ask the insurance desk to check eligibility and the documents required by your insurer. Coverage depends on your plan."
+    ],
+    [
+      "Lab reports",
+      "lab labs report reports result results laboratory tests",
+      "Ask the laboratory reception team how to collect a report securely. Only your care team can explain your results."
+    ],
+    [
+      "Visiting",
+      "visit visitor visitors visiting family hours timings timing",
+      "Check with reception for the current ward’s visiting hours and visitor pass rules. This guide does not list specific hours."
+    ],
+    [
+      "Discharge paperwork",
+      "discharge summary paperwork documents leaving",
+      "Before leaving, ask the ward desk for your discharge paperwork and confirm where to collect your final bill."
+    ],
+    [
+      "Accessibility",
+      "wheelchair accessible accessibility mobility assistance entrance",
+      "Ask the reception team about an accessible entrance or wheelchair assistance."
+    ],
+    [
+      "Feedback",
+      "feedback complaint complaints grievance",
+      "Ask for the patient relations desk to record a concern and request a reference number."
+    ]
+  ],
+  "staff": [
+    [
+      "Capacity review",
+      "capacity alert alerts review reviews acknowledge escalation",
+      "The duty operations manager reviews the capacity alert for the assigned hospital and records the acknowledgement in the operations log."
+    ],
+    [
+      "Facilities",
+      "equipment breakdown repair fault broken maintenance ticket facilities",
+      "Log the site, asset ID and observed fault with facilities. The service calendar is a simulation and cannot confirm that equipment is safe."
+    ],
+    [
+      "Report delivery",
+      "refresh update updated task schedule stale delay data quality",
+      "The daily release runs at 01:00 IST for the previous day. Check the reporting date, Windows task result and Lakeflow status before relying on a delayed report."
+    ],
+    [
+      "Forecast interpretation",
+      "algorithm model forest trained training prediction method",
+      "The shared Random Forest uses a trailing year of synthetic admission counts and predicts seven daily totals per site. Compare each estimate with the same weekday one week earlier."
+    ],
+    [
+      "Inventory review",
+      "restock reorder ordering replenishment",
+      "Confirm stock against the physical count and send discrepancies or replenishment requests to stores. The demo tracks one item per hospital."
+    ],
+    [
+      "Claims review",
+      "rejections denial denials dispute appeal",
+      "The billing team checks the insurer decision and supporting paperwork before escalating a rejected claim."
+    ]
+  ]
+}

@@ -7,7 +7,104 @@ const dateLabel = (day,opts={day:'numeric',month:'short'}) =>
   new Date(day+'T00:00:00Z').toLocaleDateString('en-GB',{...opts,timeZone:'UTC'});
 const sum = values => values.reduce((a,b)=>a+b,0);
 
+const views=['Overview','Patient flow','Labs','Finance','Inventory','Maintenance','ML forecast','Data quality','Patient chat','Staff chat'];
+const money=n=>'₹'+num(n);
+const weekly=r=>sum(r.scores.map(s=>s.forecast));
+const peakOf=points=>points.reduce((a,b)=>a.forecast>=b.forecast?a:b);
+
+function Chat({audience,site,preview=true}){
+  const [history,save]=useState([]),[busy,wait]=useState(false),[input,edit]=useState('');
+  const patient=audience==='patient';
+  const samples=patient?['How do I register?','Where do I collect lab reports?','How do I get a bill?','What are visiting hours?']:
+    ['How many beds are free?','When is peak demand?','Which service is due?','Who reviews capacity alerts?','How many claims were rejected?'];
+  async function ask(text){
+    if(busy||text.trim().length<3)return;
+    wait(true);edit('');
+    let item;
+    try{
+      const res=await fetch('/v1/ask',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({site,audience,question:text.trim()}),signal:AbortSignal.timeout(30000)});
+      if(!res.ok)throw Error();
+      item=await res.json();
+    }catch{item={answer:'Unable to load the guide. Refresh and check your sign-in.'}}
+    save(prev=>[{...item,text},...prev].slice(0,6));wait(false);
+  }
+  return <section className="panel chat">
+    <div className="line"><h2>{patient?'Patient help desk':'Staff assistant'} · {site}</h2><span className="badge">{preview?"Owner preview":"Demo guide"}</span></div>
+    <p>{patient?'Ask about registration, billing, visiting, accessibility or collecting reports.':'Ask about the selected hospital’s daily results, forecasts, service schedule or demo procedures.'}</p>
+    <p className="notice">Synthetic demonstration. Keep names, IDs and medical details out of chat. No diagnosis, treatment advice or personal records.</p>
+    <div className="chips">{samples.map(q=><button key={q} disabled={busy} onClick={()=>ask(q)}>{q}</button>)}</div>
+    <form onSubmit={e=>{e.preventDefault();ask(input)}}>
+      <input value={input} onChange={e=>edit(e.target.value)} placeholder="Ask a question…" aria-label="Question" required minLength={3} maxLength={240}/>
+      <button disabled={busy}>{busy?'Searching…':'Ask'}</button>
+    </form>
+    <div aria-live="polite">{history.map((h,i)=><article key={i}><b>{h.text}</b><p>{h.answer}</p>
+      {h.source&&<span>{h.source} · {h.mode}</span>}</article>)}</div>
+    {history.length>0&&<button onClick={()=>save([])}>Clear chat</button>}
+  </section>;
+}
+
+function Detail({view,selected,week}){
+  const add=k=>sum(selected.map(r=>r[k]));
+  const rows=selected;
+  const trend=rows[0].history.map((p,i)=>({...p,count:sum(rows.map(r=>r.history[i].count))}));
+  const equipment=rows.flatMap(r=>r.assets.map(a=>({...a,site:r.site}))).sort((a,b)=>a.days-b.days);
+  const top=peakOf(week.map(s=>({...s,forecast:s.count})));
+  const prior=sum(week.map(d=>d.prior));
+  const [title,stats,heads,items,caption]={
+    'Patient flow':['Admissions and bed capacity',
+      [['Discharges',add('discharges')],['Occupied',add('occupied')],['Free at close',add('free')],['Full sites',rows.filter(r=>!r.free).length]],
+      ['Hospital','Admissions','Discharges','Occupied','Free','Bed use','Avg. stay of discharges'],
+      rows.map(r=>[r.site,r.admissions,r.discharges,r.occupied,r.free,pct(r.occupancy),(24*r.stay_days).toFixed(1)+' h']),
+      'Each synthetic day starts empty with ten staffed beds per hospital. Capacity is a closing snapshot.'],
+    Labs:['Laboratory turnaround',
+      [['Completed tests',add('tests')],['Over 4 h',add('over_four')],['Within 4 h',pct(1-add('over_four')/add('tests'))],['Highest site P90',Math.max(...rows.map(r=>r.p90_hours)).toFixed(2)+' h']],
+      ['Hospital','Tests','Median','90th percentile','Over 4 h','Within 4 h'],
+      rows.map(r=>[r.site,r.tests,r.median_hours.toFixed(2)+' h',r.p90_hours.toFixed(2)+' h',r.over_four,pct(1-r.over_four/r.tests)]),
+      'Four hours is an illustrative reporting threshold. Times run from order to completion.'],
+    Finance:['Billing and insurance',
+      [['Billed',money(add('billed'))],['Collected',money(add('paid'))],['Outstanding',money(add('billed')-add('paid'))],['Rejected claims',add('rejected')+' / '+add('claims')]],
+      ['Hospital','Billed','Paid','Open balance','Collection','Claims','Rejected','Rejection'],
+      rows.map(r=>[r.site,money(r.billed),money(r.paid),money(r.billed-r.paid),pct(r.collection),r.claims,r.rejected,pct(r.rejection)]),
+      'INR totals use eligible invoices and settled synthetic payments. Claim counts are separate from invoice totals.'],
+    Inventory:['Stock and replenishment',
+      [['Opening units',2*rows.length],['Used',add('used')],['Closing units',add('units')],['Empty sites',rows.filter(r=>!r.units).length]],
+      ['Hospital','Item','Location','Opening','Used','Closing','Review'],
+      rows.map(r=>[r.site,'X','A',2,r.used,r.units,r.units?'Monitor':'Out of stock']),
+      'One demo item and location per hospital. Confirm the physical count before ordering.'],
+    Maintenance:['Preventive maintenance',
+      [['Assets',equipment.length],['Due today',equipment.filter(a=>a.days===0).length],['Next 7 days',equipment.filter(a=>a.days>0&&a.days<=7).length],['Next service',dateLabel(equipment[0].due)]],
+      ['Hospital','Asset ID','Equipment','Next service','Days left','Window'],
+      equipment.map(a=>[a.site,a.id,a.name,dateLabel(a.due),a.days,a.days===0?'Due today':a.days<=7?'This week':'Scheduled']),
+      'Simulated service cycles for planning only. This calendar does not track actual faults or completed work orders.'],
+    'ML forecast':['Seven-day admissions plan',
+      [['Expected',num(sum(week.map(d=>d.count)))],['Prior week',num(prior)],['Peak day',dateLabel(top.day)],['Peak estimate',num(top.count)]],
+      ['Hospital',...week.map(s=>dateLabel(s.day)),'Week total'],
+      rows.map(r=>[r.site,...r.scores.map(s=>s.forecast.toFixed(1)),num(weekly(r))]),
+      'One shared Random Forest trains on 365 days per hospital. Missing history uses simulated counts. Estimates are compared with the same weekdays last week.'],
+    'Data quality':['Release checks',
+      [['Input rows',num(add('source_rows'))],['Feeds',rows.length*5],['Sites verified',rows.length],['Predictions',7*rows.length]],
+      ['Hospital','Cutoff','Input rows','Forecast dates','First date','Last date'],
+      rows.map(r=>[r.site,r.day,r.source_rows,r.scores.length,r.scores[0].day,r.scores[6].day]),
+      'The publisher checks the release digest, daily metrics, site coverage and prediction dates before publishing.']
+  }[view];
+  return <>
+    <div className="metrics">{stats.map(([k,v])=><article key={k}><span>{k}</span><strong>{v}</strong></article>)}</div>
+    {view==='Patient flow'&&<section className="panel"><h2>14 days of synthetic admissions</h2>
+      <div className="trend">{trend.map((d,i)=><div key={d.day}><b>{d.count}</b>
+        <svg width="100%" height="92" viewBox="0 0 20 100" preserveAspectRatio="none"><rect x="3" width="14" height={d.count*95/Math.max(...trend.map(p=>p.count))} y={100-d.count*95/Math.max(...trend.map(p=>p.count))} rx="3" fill={i<7?'#81bcb6':'#08766d'}/></svg>
+        {dateLabel(d.day)}</div>)}</div><footer>Reconstructed with the synthetic admissions generator. The last day matches the released count.</footer></section>}
+    <section className="panel"><h2>{title}</h2>
+      <div className="scroll"><table><thead><tr>{heads.map(t=><th key={t}>{t}</th>)}</tr></thead>
+      <tbody>{items.map((row,i)=><tr key={i}>{row.map((v,j)=><td key={j}>{j===0?<b>{v}</b>:v}</td>)}</tr>)}</tbody></table></div>
+      <footer>{caption}</footer>
+    </section>
+  </>;
+}
+
 function Dashboard({data, warning}) {
+  const [view,open]=useState('Overview');
+  const chat=view.endsWith('chat');
   const [site, choose] = useState('');
   const rows = data.hospitals;
   const selected = rows.filter(r=>!site || r.site===site);
@@ -26,8 +123,12 @@ function Dashboard({data, warning}) {
       <h1>{site?'Hospital '+site:'Hospital network'}</h1>
       <span>Reporting date · {dateLabel(data.day,{day:'numeric',month:'long',year:'numeric'})} IST</span></div>
       <select aria-label="Hospital" value={site} onChange={e=>choose(e.target.value)}>
-      <option value="">All 10 hospitals</option>{rows.map(r=><option key={r.site} value={r.site}>Hospital {r.site}</option>)}</select>
+      {!chat&&<option value="">All 10 hospitals</option>}{rows.map(r=><option key={r.site} value={r.site}>Hospital {r.site}</option>)}</select>
     </section>
+    <nav aria-label="Workspaces">{views.map(v=><button key={v} aria-pressed={view===v}
+      onClick={()=>{if(v.endsWith('chat')&&!site)choose(rows[0].site);open(v)}}>{v}</button>)}</nav>
+    {chat?<Chat key={view+site+data.day} site={site} audience={view==='Patient chat'?'patient':'staff'}/>:
+      view!=='Overview'?<Detail view={view} selected={selected} week={week}/>:<>
     <div className="metrics">{[
       ['Admissions',num(sum(selected.map(r=>r.admissions)))],
       ['Bed occupancy',pct(sum(selected.map(r=>r.occupancy))/selected.length)],
@@ -52,6 +153,7 @@ function Dashboard({data, warning}) {
       <td>{pct(r.stock_out)}</td><td><b>{num(sum(r.scores.map(s=>s.forecast)))}</b></td></tr>)}</tbody></table></div>
       <footer>Daily snapshots · Forecast totals are rounded after summing. Select a site to inspect its week.</footer>
     </section>
+    </>}
   </main>;
 }
 
@@ -61,6 +163,10 @@ function App(){
   useEffect(()=>{
     async function update(){
       try{
+        const auth=await fetch('/v1/access',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000)});
+        if(!auth.ok){setData(null);note('Sign in with an assigned Databricks account.');return}
+        const access=await auth.json();
+        if(access.role!=='owner'){setData({access});note('');return}
         const res=await fetch('/v1/network',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000)});
         if([401,403].includes(res.status)){setData(null);note('Use the owner’s Databricks account to open this dashboard.');return;}
         if(!res.ok)throw Error();
@@ -71,6 +177,8 @@ function App(){
     const timer=setInterval(update,300000);
     return ()=>clearInterval(timer);
   },[]);
+  if(data?.access)return <main><header><div className="brand">CareOps 360</div></header>
+    <Chat key={data.access.role+data.access.site} site={data.access.site} audience={data.access.role} preview={false}/></main>;
   return data?<Dashboard data={data} warning={warning}/>:<main><h1>CareOps 360</h1><p>{warning||'Checking daily reports…'}</p>{warning&&<button onClick={()=>location.reload()}>Reload</button>}</main>;
 }
 createRoot(document.getElementById('root')).render(<App/>);
