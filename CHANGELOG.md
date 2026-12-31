@@ -1,5 +1,9 @@
 # CareOps 360 change history
 
+## 2027-01-01 | Patient portal
+
+Published eight patient views for ten sites, including file progress, treatment history, appointments, reports, prescription status, billing and help desk. All files are fictional. Verified 80 renders, 30 site/date checks, live patient API scope, published UI checksums and the updated daily worker. Individual identity and real medical records remain outside the shared demo.
+
 ## 2027-01-01 | Shared demo access
 
 Added three role logins behind Databricks sign-in, server-side filtering, a local password viewer and free-text evidence selection with one-question context. Verified all three role logins, H10 chat responses, session revocation and ten-site role filtering through the deployed API. Corrected ordinal forecast questions. Passed 31 tests, 65 subtests and 13 API and reporting tests. Shared demo accounts do not identify individual users.

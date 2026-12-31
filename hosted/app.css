@@ -60,3 +60,22 @@ button:disabled{opacity:.65}
 .login form input{width:100%}
 .reply{white-space:pre-line}
 .chat input{width:100%}
+.patient .quick,.caregrid{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.patient .quick button{display:grid;text-align:left;padding:18px;border-radius:16px;gap:2px}
+.patient .quick strong{font-size:28px;letter-spacing:-1px}
+.patient .quick button:first-child{background:#075e59;color:white}
+.patient .quick button:first-child :is(small,span){color:#d4f4ef}
+.patient .quick button:hover{box-shadow:0 3px 12px #003c381a;border-color:#18796f}
+.caregrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.patient .panel{overflow-wrap:anywhere}
+.patient .entry,.patient details{padding:14px 0;border-bottom:1px solid #e2edea}
+.patient .entry p,.journey p{margin:6px 0;font-size:14px;color:#526d6b}
+.patient .panel .line button{color:#07685d;font-size:13px;border:none;padding:4px}
+.patient summary{cursor:pointer;font-weight:600}
+.patient summary span{float:right;font-weight:400}
+.journey{list-style:none;padding:0 0 0 10px;margin:22px 0 0}
+.journey li{border-left:2px solid #b6ddd4;padding:0 0 20px 22px;position:relative}
+.journey li:last-child{border-color:transparent;padding-bottom:4px}
+.journey li:before{content:"✓";position:absolute;left:-11px;top:0;width:20px;line-height:20px;text-align:center;color:white;background:#08766d;border-radius:50%;font-size:12px}
+.journey li:last-child:before{content:"•";background:#f8dfaa;color:#734600}
+@media(max-width:800px){.patient .quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.caregrid{display:block}.patient .quick button{padding:12px}.patient .quick strong{font-size:22px}.patient summary span{display:block;float:none}}

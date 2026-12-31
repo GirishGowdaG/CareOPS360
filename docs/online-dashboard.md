@@ -10,9 +10,17 @@ After Databricks sign-in select a role and enter its separate demo password. On 
 |---|---|---|
 | Admin | All ten together or individually, including finance and data quality | Both assistants |
 | Hospital staff | Operational dashboards for all ten, excluding finance and data quality | Staff assistant without financial reports |
-| Patient | Select one of ten hospitals for service information, no internal reports | Patient guide only |
+| Patient | Select one of ten fictional care files, no internal reports | Patient guide only |
 
 The Windows publisher keeps credentials in a user-protected file and sends only salted password verifiers to the private workspace. The FastAPI server checks the Databricks identity, limits login attempts and validates a 30-minute role session on each request. Sessions live in memory and expire on restart. Reloading clears the browser token. Sign out before switching roles.
+
+## Patient portal
+
+Select Patient and a hospital to open **My care**. The four overview cards link to the next visit, file progress, available documents and bill balance. Treatment history lists completed visits. Expand a report or prescription to see its date, reference and status. Help desk opens the existing administrative chatbot.
+
+Every file is a fictional browser-generated example based on the hospital code and reporting day. The four-week scenario resets on a new episode. No real treatment, prescriptions, bookings or charges are stored. The patient API returns the release date and hospital codes only. There is no patient identity matching. Never load real records into this shared account.
+
+Run `npm --prefix hosted test` after installing frontend dependencies to check all eight patient tabs for ten sites plus billing and date consistency.
 
 ## What the app shows
 
@@ -63,7 +71,7 @@ python -m deployment.online --setup
 python -m deployment.online hosted/build/app.js
 ~~~
 
-After verifying the deployment, upgrade the previous network task to network-online-v3 once. The installer keeps the old worker for rollback and copies the compiled UI into the private worker directory. A Git push alone does not change this directory.
+After verifying the deployment, upgrade the previous network task to network-online-v4 once. The installer keeps the old worker for rollback and copies the compiled UI into the private worker directory. A Git push alone does not change this directory.
 
 ~~~powershell
 .\scripts\upgrade-online.ps1 -Bundle hosted/build/app.js -Install

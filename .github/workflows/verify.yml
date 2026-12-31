@@ -33,7 +33,7 @@ jobs:
           }
         shell: bash
       - run: python -m pytest -q integration/test_api.py integration/test_reporting.py integration/test_hosted.py
-      - run: npm --prefix hosted ci --ignore-scripts && npm --prefix hosted run build
+      - run: npm --prefix hosted ci --ignore-scripts && npm --prefix hosted run build && npm --prefix hosted test
       - run: npm --prefix web ci --ignore-scripts && npm --prefix web run build
   services:
     runs-on: ubuntu-24.04

@@ -162,12 +162,100 @@ function Dashboard({data, warning,role,logout}) {
 let session='';
 const headers=()=>({'Content-Type':'application/json','X-CareOps-Session':session});
 
-function Patient({data,logout}){
-  const [site,choose]=useState(data.hospitals[0].site);
-  return <main><header><div className="brand">CareOps 360</div>Patient<button onClick={logout}>Sign out</button></header>
-  <section className="title"><h1>Patient services</h1><select aria-label="Hospital" value={site} onChange={e=>choose(e.target.value)}>{data.hospitals.map(r=><option key={r.site} value={r.site}>Hospital {r.site}</option>)}</select></section>
-  <div className="metrics">{[['Appointments','Reception'],['Reports','Laboratory desk'],['Payments','Billing desk'],['Wheelchair access','Reception']].map(([a,b])=><article key={a}><small>{a}</small><h3>{b}</h3></article>)}</div>
-  <Chat key={site} preview={false} site={site} audience="patient"/></main>
+const patientTabs=['Overview','File progress','Treatment history','Appointments','Reports','Prescriptions','Bills','Help desk'];
+const fullDate=d=>dateLabel(d,{day:'numeric',month:'short',year:'numeric'});
+function demoFile(site,day){
+  const n=Number(site.slice(1));
+  // Keep a fictional episode stable between daily refreshes for four weeks.
+  const anchor=Date.UTC(2026,11,28)-(n%5)*86400000;
+  const start=anchor+Math.floor((Date.parse(day)-anchor)/(28*86400000))*28*86400000;
+  const date=i=>new Date(start+i*86400000).toISOString().slice(0,10);
+  const file='DEMO-'+site+'-'+date(0).replaceAll('-','');
+  const charges=[['Consultation',450+n*20],['Laboratory',650+n*30],['Pharmacy',180+n*10]];
+  const gross=sum(charges.map(c=>c[1])),covered=400+n*20,paid=500+n*20;
+  const visits=[
+    [date(-21),'Initial consultation','General medicine','Outpatient assessment completed. A follow-up was booked.'],
+    [date(-8),'Progress review','Rehabilitation','A supervised mobility session was recorded.'],
+    [date(0),'Follow-up consultation','General medicine','The clinician reviewed progress and issued a visit summary.']
+  ];
+  const docs=[
+    ['Visit summary','General medicine',date(0),'Follow-up completed. The next visit is listed under Appointments.'],
+    ['Laboratory report','Diagnostics',date(0),'Sample received and report released. No clinical values are included in this example.'],
+    ['Therapy summary','Rehabilitation',date(-8),'One supervised session completed. Attendance recorded by the rehabilitation desk.']
+  ];
+  const steps=[
+    ['Registration','Reception opened the visit file.','09:00'],
+    ['Consultation','General medicine signed the visit note.','09:35'],
+    ['Laboratory','Diagnostics released the report.','11:20'],
+    ['Pharmacy','The prescription was collected.','11:45'],
+    ['Billing','Insurance credit and partial payment recorded. Balance outstanding.','12:10']
+  ];
+  return {file,charges,gross,covered,paid,balance:gross-covered-paid,visits,docs,steps,
+    appointment:date(28),time:(9+n%3)+':30 am',visit:date(0),room:'Room '+(100+n)};
+}
+
+function Patient({data,logout,initialSite=data.hospitals[0].site,initialTab='Overview'}){
+  const [site,choose]=useState(initialSite);
+  const [tab,open]=useState(initialTab);
+  const f=demoFile(site,data.day);
+  const home=tab==='Overview';
+  const section=(name,title,content)=><section className="panel">
+    <div className="line"><h2>{title}</h2>{home&&<button onClick={()=>open(name)}>View details →</button>}</div>
+    {content}
+  </section>;
+  const bill=section('Bills','Bill overview',<>
+    <div className="line entry"><span>Invoice</span><b>{f.file}-B</b></div>
+    {!home&&f.charges.map(([k,v])=><div className="line entry" key={k}><span>{k}</span><b>{money(v)}</b></div>)}
+    {[['Total charges',f.gross],['Insurance credit',-f.covered],['Paid by patient',-f.paid],['Balance due',f.balance]].map(([key,v])=>
+      <div className="line entry" key={key}><span>{key}</span><b>{v<0?'−':''}{money(Math.abs(v))}</b></div>)}
+    <footer>Illustrative invoice · No payment is required.</footer>
+  </>);
+  const flow=section('File progress','Visit file · '+fullDate(f.visit),<>
+    <ol className="journey">{f.steps.map(([name,detail,time],i)=><li key={name}>
+      <div className="line"><b>{name}</b><span>{time} IST</span></div>
+      {(!home||i===4)&&<p>{detail}</p>}
+    </li>)}</ol>
+    {!home&&<button onClick={()=>open('Bills')}>Review remaining balance →</button>}
+  </>);
+  const reports=section('Reports','Reports & documents',f.docs.map(([title,dept,date,body],i)=>
+    <details key={title}><summary>{title}<span>{fullDate(date)}</span></summary>
+      <p>{dept} · {f.file}-D{i+1}</p><p>{body}</p></details>));
+  const rx=section('Prescriptions','Prescription history',<>
+    {[[f.visit,'Sample medicine A','Collected','General medicine'],[f.visits[0][0],'Sample medicine B','Archived','General medicine']].map(([date,name,status,dept],i)=>
+      <details key={name}><summary>{name}<span>{status}</span></summary>
+      <p>{f.file}-RX{i+1} · {dept}</p><p>Issued {fullDate(date)} · {site} pharmacy</p></details>)}
+    <footer>Fictional medicines for this demo. No doses or treatment instructions.</footer>
+  </>);
+  return <main className="patient">
+    <header><div className="brand"><b>✚</b> CareOps <strong>360</strong></div>Patient<button onClick={logout}>Sign out</button></header>
+    <section className="title"><div><small>Patient portal · {site}</small><h1>My care</h1>
+    <span>{f.file} · As of {fullDate(data.day)}</span></div>
+    <select aria-label="Hospital" value={site} onChange={e=>choose(e.target.value)}>{data.hospitals.map(r=><option key={r.site} value={r.site}>Hospital {r.site}</option>)}</select></section>
+    <p className="notice">Shared demo account · Each hospital shows a fictional patient file. No real records or appointments.</p>
+    <nav aria-label="Patient services">{patientTabs.map(t=><button key={t} aria-pressed={tab===t} onClick={()=>open(t)}>{t}</button>)}</nav>
+    <div key={site+tab+data.day}>
+    {home&&<><div className="quick">{[
+      ['Appointments','Next visit',dateLabel(f.appointment),f.time+' IST'],
+      ['File progress','File status','Billing','4 of 5 stages complete'],
+      ['Reports','Documents',f.docs.length,'Ready to view'],
+      ['Bills','Balance due',money(f.balance),'After insurance']
+    ].map(([target,label,value,sub])=><button key={target} onClick={()=>open(target)}><small>{label} ↗</small><strong>{value}</strong><span>{sub}</span></button>)}</div>
+    <div className="caregrid"><div>{flow}{rx}</div><div>{bill}{reports}</div></div></>}
+    {tab==='File progress'&&flow}
+    {tab==='Bills'&&bill}
+    {tab==='Reports'&&reports}
+    {tab==='Prescriptions'&&rx}
+    {tab==='Treatment history'&&section(tab,'Treatment history',f.visits.slice().reverse().map(([date,name,dept,body])=>
+      <div className="entry" key={date}><div className="line"><b>{name}</b><span>{fullDate(date)}</span></div>
+      <small>{dept}</small><p>{body}</p></div>))}
+    {tab==='Appointments'&&section(tab,'Appointments',<>
+      <div className="notice"><small>Upcoming · General medicine</small><h2>{fullDate(f.appointment)} · {f.time} IST</h2>
+      Hospital {site} · {f.room} · Follow-up</div>
+      {f.visits.slice().reverse().map(([date,name])=><div className="line entry" key={date}><b>{name}</b><span>Completed · {fullDate(date)}</span></div>)}
+      <button onClick={()=>open('Help desk')}>Ask about registration</button></>)}
+    {tab==='Help desk'&&<><Chat preview={false} site={site} audience="patient"/><p>For assistance with accessibility, contact reception. For invoices, contact the billing desk.</p></>}
+    </div>
+  </main>
 }
 
 function App(){
