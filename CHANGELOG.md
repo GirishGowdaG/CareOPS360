@@ -2,6 +2,12 @@
 
 Dates use UTC and show when the work was recorded in Git. Earlier designs are reconstructions from the planning briefs. Original creation dates are unknown.
 
+## 2026-12-31 | Steps 02B–10 | Cloud prototype review in progress
+
+- Recorded [CO-001 evidence](docs/cloud-audit.md) for all 26 requirements, including simulated routes, policy retrieval and ward events.
+- Verified two synthetic Delta releases with 3,650 hospital days, 64,150 admissions, two rejection reasons and repeatable publication. The chronological forecast test returned 32 MLflow metrics and 70 unique scores after retry.
+- Added SQL diagnostics and a Python forecast validator. Prepared local Compose, SQL migration and PowerShell drafts. Checked YAML structure and Python syntax in Databricks. Windows, Kafka, database, Mailpit, application, RAG and deployment acceptance remain open. No milestone tag.
+
 ## 2026-12-26 | Step 02B (CO-004B) | Runtime preparation in progress
 
 - Added guarded local runtime checks, Linux hello-world Compose fixture, optional WSL budget example and [verification notes](docs/step-summaries/step-02B-container-runtime.md).
