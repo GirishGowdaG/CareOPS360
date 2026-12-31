@@ -1,11 +1,12 @@
 [CmdletBinding()]
-param([switch]$Install)
+param([switch]$Install,[switch]$Network)
 $ErrorActionPreference='Stop'
 $repo=Split-Path $PSScriptRoot -Parent
 $root=Join-Path $env:LOCALAPPDATA 'CareOps360\app'
+if ($Network) { $root=Join-Path $env:LOCALAPPDATA 'CareOps360\network-v1' }
 if (-not $Install) { Write-Output 'Preview only. Installs project code in the current user profile.'; return }
 if (Test-Path -LiteralPath $root) {throw 'Existing worker detected. Review before replacing it.'}
-$files=@('integration/fixture.py','infra/compose.yaml','infra/desktop.yaml','infra/images.env','examples/H01_flow.jsonl','examples/release_controls.json','databricks/05_desktop.py')
+$files=@('integration/fixture.py','infra/compose.yaml','infra/desktop.yaml','infra/images.env','examples/H01_flow.jsonl','examples/release_controls.json','databricks/05_desktop.py','databricks/06_network.py')
 foreach($folder in @('deployment','src/careops360','pipeline','services','migrations')) {
     foreach ($file in (Get-ChildItem -LiteralPath (Join-Path $repo $folder) -File -Recurse | Where-Object {$_.Extension -in '.py','.sql'})) {
         $files+=$file.FullName.Substring($repo.Length+1)

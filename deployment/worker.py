@@ -13,7 +13,11 @@ def execute():
     import logging
 
     from deployment.client import HOME
-    from deployment.daily import main
+
+    if "--network" in sys.argv:
+        from deployment.network import main
+    else:
+        from deployment.daily import main
 
     log = logging.getLogger("daily")
     log.setLevel(logging.INFO)

@@ -8,7 +8,7 @@ CareOps 360 is a synthetic hospital operations project. The H01 example takes ad
 
 Start with the [operator guide](docs/operations.md) and [scenario tracker](docs/acceptance.csv). Review the [Lakeflow recovery](docs/lakeflow-evidence.md), [forecast and policy results](docs/model-card.md) and [execution record](docs/continuation.md).
 
-The [Windows deployment](docs/desktop-deployment.md) runs PostgreSQL, Kafka and Mailpit in Docker. A daily 01:00 IST task sends the previous synthetic day to a managed Databricks Volume, verifies the Lakeflow results and returns six reports to PostgreSQL. The published AI/BI dashboard was checked in Chrome. The ten-site forecast experiment runs separately.
+The [Windows deployment](docs/desktop-deployment.md) runs PostgreSQL, Kafka and Mailpit in Docker. At 01:00 IST it processes the previous day for H01 through H10. Lakeflow retrains a shared Random Forest, writes 70 forecasts to Delta and returns seven report sections per hospital to PostgreSQL. The private Databricks dashboard shows all ten hospitals and their next seven days. The live H01 Kafka demo remains separate.
 
 ## Cloud prototype • 31 December 2026
 

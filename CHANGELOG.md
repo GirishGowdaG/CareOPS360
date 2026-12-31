@@ -1,5 +1,9 @@
 # CareOps 360 change history
 
+## 2026-12-31 | Network daily 01
+
+Upgraded the existing Windows schedule to process 10 synthetic hospitals. Added checked Volume delivery, shared daily training, a Delta merge, PostgreSQL reports and a private AI/BI dashboard. Verified a real Lakeflow run and replay, 70 predictions, 70 local report sections, both tables in Chrome and a successful manual task start. Local tests passed with 99.14% coverage of the core package. The first unattended start is pending. See [daily operations](docs/desktop-deployment.md).
+
 ## 2026-12-31 | Windows daily deployment
 
 Verified Docker Desktop, Kafka, PostgreSQL and Mailpit on the personal PC. The new finite Lakeflow job received 54 synthetic source rows and returned six checked reports. All six AI/BI cards rendered in Chrome. Task Scheduler registered the 01:00 IST trigger and returned 0 on a manual same-day repeat. See the [deployment record](docs/desktop-deployment.md).

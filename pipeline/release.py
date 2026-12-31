@@ -62,7 +62,7 @@ def promote(root, batch, prior, digest, bounds):
     return desired
 
 
-def validate(bronze):
+def validate(bronze, site="H01"):
     groups = defaultdict(list)
     rejects = []
     for ref in bronze:
@@ -72,10 +72,13 @@ def validate(bronze):
             if source == "events":
                 if r["outcome"] not in ("applied", "duplicate"):
                     raise ValueError("unreviewed delivery")
-                groups["events"].append(decode(b64decode(r["raw"], validate=True)))
+                event = decode(b64decode(r["raw"], validate=True))
+                if event.hospital_id != site:
+                    raise ValueError("cross-site event")
+                groups["events"].append(event)
                 continue
-            if r["site"] != "H01":
-                raise ValueError("unknown hospital in H01 feed")
+            if r["site"] != site:
+                raise ValueError("unexpected hospital in site feed")
             if source == "csv":
                 if r["kind"] == "stay":
                     stamp = datetime.fromisoformat(r["time"])
@@ -112,7 +115,7 @@ def validate(bronze):
     return groups, rejects
 
 
-def build(groups, day, settings):
+def build(groups, day, settings, site="H01"):
     beds = {f"B{i:02}" for i in range(1, 11)}
     outcome = reconcile(groups["events"], groups["stays"], beds)
     if outcome.held:
@@ -140,10 +143,10 @@ def build(groups, day, settings):
                 raise ValueError("two stays share a bed")
             occupied.add(stay.bed)
     census = [
-        {"site": "H01", "day": str(day), "bed": bed, "staffed": True, "occupied": bed in occupied}
+        {"site": site, "day": str(day), "bed": bed, "staffed": True, "occupied": bed in occupied}
         for bed in sorted(beds)
     ]
-    opening = {("H01", r["item"], r["location"]): r["qty"] for r in settings["openings"]}
+    opening = {(site, r["item"], r["location"]): r["qty"] for r in settings["openings"]}
     moves, stock = balances(opening, groups["rest"], day, day)
     finance = groups["json"]
     labs = groups["labs"]
@@ -160,12 +163,12 @@ def build(groups, day, settings):
         "daily_stock": stock,
         "dim_patient": [r for r in patients.values() if not r["deleted"]],
         "dim_department": history,
-        "dim_hospital": [{"site": "H01", "name": "Synthetic Hospital 01"}],
-        "dim_doctor": [{"site": "H01", "id": "DR1"}],
-        "dim_insurer": [{"site": "H01", "id": "INS1"}],
-        "dim_item": [{"site": "H01", "id": item} for item in sorted({r["item"] for r in stock})],
+        "dim_hospital": [{"site": site, "name": f"Synthetic Hospital {site[1:]}"}],
+        "dim_doctor": [{"site": site, "id": "DR1"}],
+        "dim_insurer": [{"site": site, "id": "INS1"}],
+        "dim_item": [{"site": site, "id": item} for item in sorted({r["item"] for r in stock})],
         "dim_date": [{"day": str(day), "weekday": day.weekday()}],
-        "metrics": [{"site": "H01", "day": str(day), **measures}],
+        "metrics": [{"site": site, "day": str(day), **measures}],
     }
     for kind, table in [
         ("invoice", "fact_invoice_lines"),
