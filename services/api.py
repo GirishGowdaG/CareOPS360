@@ -210,5 +210,20 @@ def ask(body: Question, user=AUTH):
         if not numeric or re.search(
             r"\b(review\w*|acknowledge\w*|policy|procedure)\b", q, re.IGNORECASE
         ):
-            result["policy"] = answer(db, site, user[2], q) if user[2] == "operations" else MISSING
+            policy_question = q
+            if numeric:
+                clauses = re.split(r"\band\b|[?;,]", q, flags=re.IGNORECASE)
+                policy_question = next(
+                    (
+                        part.strip()
+                        for part in clauses
+                        if re.search(
+                            r"\b(review\w*|acknowledge\w*|policy|procedure)\b", part, re.IGNORECASE
+                        )
+                    ),
+                    q,
+                )
+            result["policy"] = (
+                answer(db, site, user[2], policy_question) if user[2] == "operations" else MISSING
+            )
         return result
