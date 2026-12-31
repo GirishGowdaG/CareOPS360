@@ -9,10 +9,8 @@ import httpx
 import psycopg
 from confluent_kafka import Consumer
 
-from integration.daily import exercise_daily
 from integration.http_stack import exercise_http
 from integration.reorder import exercise_order
-from integration.vector_stack import exercise_vector
 from services.live import BROKER, TOPIC, deliver, project, publish
 
 
@@ -87,8 +85,6 @@ def exercise():
         ]
         print("PASS 13 deliveries, 11 changes, 9 occupied, B10 retained, one Mailpit message")
         exercise_http(db)
-        exercise_daily(db)
-        exercise_vector(db)
 
 
 if __name__ == "__main__":

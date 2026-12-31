@@ -11,6 +11,9 @@ import uvicorn
 from psycopg import sql
 from psycopg.conninfo import make_conninfo
 
+from integration.browser_stack import exercise_browser
+from integration.daily import exercise_daily
+from integration.vector_stack import exercise_vector
 from services.api import REPORTS, app
 
 
@@ -42,7 +45,11 @@ def exercise_http(db):
                 """INSERT INTO co.reports VALUES (%s,'fixture',%s,jsonb_build_object('source',%s::text),clock_timestamp())""",
                 (site, section, site),
             )
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=18081, access_log=False))
+    server = uvicorn.Server(
+        uvicorn.Config(
+            app, host="127.0.0.1", port=8000, access_log=False, timeout_graceful_shutdown=4
+        )
+    )
     worker = threading.Thread(target=server.run, daemon=True)
     worker.start()
     try:
@@ -52,7 +59,7 @@ def exercise_http(db):
             time.sleep(0.05)
         assert server.started
         with httpx.Client(
-            base_url="http://127.0.0.1:18081/v1/", trust_env=False, timeout=5
+            base_url="http://127.0.0.1:8000/v1/", trust_env=False, timeout=5
         ) as client:
             for section, headers in readers.items():
                 assert client.get(section, headers=headers).raise_for_status().json()["data"] == {
@@ -79,6 +86,10 @@ def exercise_http(db):
                 assert next(lines) == f"id: {capacity['seq']}"
                 assert json.loads(next(lines).removeprefix("data: "))["occupied"] == 9
         print("PASS 12 HTTP paths, cross-site denial, repeated acknowledgement and SSE resume")
+        exercise_daily(db)
+        exercise_vector(db)
+        if os.environ.get("CAREOPS_BROWSER_TEST") == "1":
+            exercise_browser(db, ops["Authorization"].removeprefix("Bearer "))
     finally:
         server.should_exit = True
         worker.join(timeout=8)
