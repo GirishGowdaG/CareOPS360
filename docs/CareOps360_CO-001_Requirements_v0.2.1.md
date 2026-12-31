@@ -1,6 +1,6 @@
 # CareOps 360 | CO-001 | Requirements v0.2.1
 
-**Authoritative planning baseline for Step 0.** Use this document for development. It supersedes the [reconstructed GitHub v0.2 draft](archive/CareOps360_CO-001_Requirements_v0.2.md). The 26 acceptance tests describe planned behaviour. The application and its pipelines are not deployed.
+**Authoritative planning baseline for Step 0.** Use this document for development. It supersedes the [reconstructed GitHub v0.2 draft](https://github.com/GirishGowdaG/CareOPS360/blob/b258dff2e9a9e2a1049acc6564d7508fa50538f2/docs/archive/CareOps360_CO-001_Requirements_v0.2.md). The 26 acceptance tests describe planned behaviour. See the [deployment record](desktop-deployment.md) for the current lab setup.
 
 [Requirement ID mapping and change notes](CO-001_requirement_mapping_v0.2.1.md) · [Printable guide](../pdf/CareOps360_Step_0_v0.2.1.pdf) · [Offline demo](../CareOps360_H01_demo.html)
 

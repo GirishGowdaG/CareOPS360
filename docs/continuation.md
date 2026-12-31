@@ -1,6 +1,6 @@
 # CareOps 360 · Engineering handover
 
-31 December 2026. Based on careops-cloud-review at e5715d9. This branch is under review. The earlier [cloud audit](cloud-audit.md) documents a different test run. The acceptance CSV keeps prior lab results separate from fresh end-to-end evidence.
+For the daily ten-hospital workflow see [Windows deployment](desktop-deployment.md). This handover records the earlier connected tests and their limitations. The [cloud audit](cloud-audit.md) covers the standalone experiment.
 
 ## Latest results
 

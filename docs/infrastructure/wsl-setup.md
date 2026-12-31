@@ -1,6 +1,6 @@
 # WSL setup and recovery
 
-**Before continuing** check the [host blocker](../step-summaries/step-02B-container-runtime.md). Protect data and resolve storage errors first. Never start a second install while one is pending.
+**Before continuing** check the [Windows deployment notes](../desktop-deployment.md). Protect data and resolve storage errors first. Never start a second install while one is pending.
 
 In PowerShell inspect the current state.
 

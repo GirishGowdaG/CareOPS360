@@ -1,5 +1,9 @@
 # CareOps 360 change history
 
+## 2026-12-31 | Repository cleanup 01
+
+Kept the current architecture, requirements and connected implementation. Retired older diagrams, duplicate planning documents, interim step notes and the original standalone simulation to Git history. Updated the project guide and checks for the current design. Ruff passed along with 28 tests and 65 subtests. Core package coverage was 99.14%. The first unattended daily run still needs observation.
+
 ## 2026-12-31 | Network daily 01
 
 Upgraded the existing Windows schedule to process 10 synthetic hospitals. Added checked Volume delivery, shared daily training, a Delta merge, PostgreSQL reports and a private AI/BI dashboard. Verified a real Lakeflow run and replay, 70 predictions, 70 local report sections, both tables in Chrome and a successful manual task start. Local tests passed with 99.14% coverage of the core package. The first unattended start is pending. See [daily operations](docs/desktop-deployment.md).
@@ -48,7 +52,7 @@ Dates use UTC and show when the work was recorded in Git. Earlier designs are re
 
 ## 2026-12-26 | Step 02B (CO-004B) | Runtime preparation in progress
 
-- Added guarded local runtime checks, Linux hello-world Compose fixture, optional WSL budget example and [verification notes](docs/step-summaries/step-02B-container-runtime.md).
+- Added guarded local runtime checks, Linux hello-world Compose fixture, optional WSL budget example and [verification notes](https://github.com/GirishGowdaG/CareOPS360/blob/b258dff2e9a9e2a1049acc6564d7508fa50538f2/docs/step-summaries/step-02B-container-runtime.md).
 - Ten simulated runtime scenarios passed. Host checks stopped at missing WSL and Docker. Storage errors block further setup. Live smoke tests and completion tag remain pending.
 
 ## 2026-12-26 | Step 02B (CO-004B) | Admission parsing
@@ -59,7 +63,7 @@ Dates use UTC and show when the work was recorded in Git. Earlier designs are re
 ## 2026-12-26 | Step 02A (CO-004A) | v0.4.0
 
 - Rejected invalid calendar dates before demo reconciliation. Added the isolated Python package, pinned Windows dependencies, typed settings, structured logs and a synthetic admission smoke command.
-- Verified a second installation, 20 tests, 100% statement coverage, Node regressions, Ruff, mypy, pip checks and non-zero failure exits. See [validation](docs/step-summaries/step-02A-python-foundation.md).
+- Verified a second installation, 20 tests, 100% statement coverage, Node regressions, Ruff, mypy, pip checks and non-zero failure exits. See [validation](https://github.com/GirishGowdaG/CareOPS360/blob/b258dff2e9a9e2a1049acc6564d7508fa50538f2/docs/step-summaries/step-02A-python-foundation.md).
 - Container decisions and service setup remain deferred to later steps.
 
 ## 2026-12-26 | Step 01 (CO-003) | Environment assessment
@@ -93,7 +97,7 @@ Dates use UTC and show when the work was recorded in Git. Earlier designs are re
 
 **Git tag** - `step-00-v0.2`
 
-- Reconstructed [the Step 0 guide](pdf/archive/CareOps360_Step_0_v0.2.pdf), [26 requirements](docs/archive/CareOps360_CO-001_Requirements_v0.2.md) and the [v0.2 architecture](docs/archive/CareOps360_HLD_v0.2.png) from the expanded brief. These files supersede the initial batch design.
+- Reconstructed [the Step 0 guide](https://github.com/GirishGowdaG/CareOPS360/blob/b258dff2e9a9e2a1049acc6564d7508fa50538f2/pdf/archive/CareOps360_Step_0_v0.2.pdf), [26 requirements](https://github.com/GirishGowdaG/CareOPS360/blob/b258dff2e9a9e2a1049acc6564d7508fa50538f2/docs/archive/CareOps360_CO-001_Requirements_v0.2.md) and the [v0.2 architecture](https://github.com/GirishGowdaG/CareOPS360/blob/b258dff2e9a9e2a1049acc6564d7508fa50538f2/docs/archive/CareOps360_HLD_v0.2.png) from the expanded brief. These files supersede the initial batch design.
 - Added a live Kafka path, a daily reconciliation design, a seven-day forecast plan and an authorised policy assistant to the proposed architecture.
 - Included the H01 simulation and synthetic examples. Added Windows and Databricks inspection commands for the next step.
 - Verified the diagrams against the Mermaid edges, the sample inputs, the requirement IDs and the offline demo. Reviewed all ten rendered PDF pages. No production or cloud workload was tested.
@@ -103,6 +107,6 @@ Dates use UTC and show when the work was recorded in Git. Earlier designs are re
 
 **Git tag** - `design-v0.1`
 
-- Captured local incremental ingestion, the Databricks lakehouse, quarantine, quality checks and reporting in [an editable diagram](docs/archive/CareOps360_HLD_v0.1.drawio).
-- Added [the preview](docs/archive/CareOps360_HLD_v0.1.png) and [Mermaid source](docs/archive/CareOps360_HLD_v0.1.mmd) so future designs can be compared with this proposal.
+- Captured local incremental ingestion, the Databricks lakehouse, quarantine, quality checks and reporting in [an editable diagram](https://github.com/GirishGowdaG/CareOPS360/blob/b258dff2e9a9e2a1049acc6564d7508fa50538f2/docs/archive/CareOps360_HLD_v0.1.drawio).
+- Added [the preview](https://github.com/GirishGowdaG/CareOPS360/blob/b258dff2e9a9e2a1049acc6564d7508fa50538f2/docs/archive/CareOps360_HLD_v0.1.png) and [Mermaid source](https://github.com/GirishGowdaG/CareOPS360/blob/b258dff2e9a9e2a1049acc6564d7508fa50538f2/docs/archive/CareOps360_HLD_v0.1.mmd) so future designs can be compared with this proposal.
 - Checked the diagram structure and preview. This design was never deployed as part of this project.

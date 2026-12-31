@@ -2,7 +2,7 @@
 
 ## Reproduce the two snapshots
 
-Use a clean checkout of the completion branch, Python 3.13 and an external virtual environment. Start in the repository root. The analytics lock targets Linux x86-64. Keep its environment separate from the service lock. The disposable [CI workflow](../.github/workflows/verify.yml) runs the connected tests on that platform. Use a fresh directory for every fixture generation.
+Use a clean checkout of the repository, Python 3.13 and an external virtual environment. Start in the repository root. The analytics lock targets Linux x86-64. Keep its environment separate from the service lock. The disposable [CI workflow](../.github/workflows/verify.yml) runs the connected tests on that platform. Use a fresh directory for every fixture generation.
 
 ~~~powershell
 $env:PYTHONPATH = "$PWD/src"

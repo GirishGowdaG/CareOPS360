@@ -11,4 +11,4 @@
 
 Use Databricks Free Edition for analytics and local streaming for live events. Prefer Unity Catalog storage, Delta and SQL, finite Lakeflow Jobs with local scheduling, and PySpark plus SQL. Keep the first run small. Delay scale until correctness, memory, throughput and quota are measured. These are proposed tests. No deployment or production readiness is implied.
 
-See [validation](../step-summaries/step-01-environment-assessment.md) and the [repeatable walkthrough](manual-verification-guide.md).
+See [validation](https://github.com/GirishGowdaG/CareOPS360/blob/b258dff2e9a9e2a1049acc6564d7508fa50538f2/docs/step-summaries/step-01-environment-assessment.md) and the [repeatable walkthrough](manual-verification-guide.md).

@@ -47,23 +47,19 @@ def broken_links(root):
 
 
 class PlanningTests(TestCase):
-    def test_architecture_versions(self):
-        for version, expected in [('0.1', 18), ('0.2', 23), ('0.2.1', 23)]:
-            folder = ROOT / 'docs'
-            if version != '0.2.1':
-                folder = folder / 'archive'
-            drawio = folder / f'CareOps360_HLD_v{version}.drawio'
-            cells = ElementTree.parse(drawio).findall('.//mxCell')
-            self.assertEqual(len(cells), len({c.get('id') for c in cells}))
-            vertices = {c.get('id') for c in cells if c.get('vertex')}
-            edges = [(c.get('source'), c.get('target')) for c in cells if c.get('edge')]
-            self.assertEqual(len(edges), expected)
-            self.assertTrue(all(a in vertices and b in vertices for a, b in edges))
-            mermaid = drawio.with_suffix('.mmd').read_text(encoding='utf-8')
-            self.assertCountEqual(
-                edges, re.findall(r'^(?: +)(\w+) -->(?:\|[^|]+\|)? (\w+)$', mermaid, re.MULTILINE)
-            )
-            self.assertTrue(drawio.with_suffix('.png').read_bytes().startswith(b'\x89PNG'))
+    def test_current_architecture(self):
+        drawio = ROOT / 'docs/CareOps360_HLD_v0.2.1.drawio'
+        cells = ElementTree.parse(drawio).findall('.//mxCell')
+        self.assertEqual(len(cells), len({c.get('id') for c in cells}))
+        vertices = {c.get('id') for c in cells if c.get('vertex')}
+        edges = [(c.get('source'), c.get('target')) for c in cells if c.get('edge')]
+        self.assertEqual(len(edges), 23)
+        self.assertTrue(all(a in vertices and b in vertices for a, b in edges))
+        mermaid = drawio.with_suffix('.mmd').read_text(encoding='utf-8')
+        self.assertCountEqual(
+            edges, re.findall(r'^(?: +)(\w+) -->(?:\|[^|]+\|)? (\w+)$', mermaid, re.MULTILINE)
+        )
+        self.assertTrue(drawio.with_suffix('.png').read_bytes().startswith(b'\x89PNG'))
 
     def test_same_encounter(self):
         event = json.loads((ROOT / 'examples/H01_admission.json').read_text())
@@ -91,13 +87,11 @@ class PlanningTests(TestCase):
 
     def test_version_mapping_and_api_coverage(self):
         docs = ROOT / 'docs'
-        old = (docs / 'archive/CareOps360_CO-001_Requirements_v0.2.md').read_text(encoding='utf-8')
+        original_ids = [f"FR-{i:02}" for i in range(1, 27)]
         current = (docs / 'CareOps360_CO-001_Requirements_v0.2.1.md').read_text(encoding='utf-8')
         mapping = (docs / 'CO-001_requirement_mapping_v0.2.1.md').read_text(encoding='utf-8')
         pairs = re.findall(r'^\| (FR-\d+) \| (FR-\d+) \|', mapping, re.MULTILINE)
-        self.assertEqual(
-            pairs, list(zip(re.findall(r'FR-\d+', old), re.findall(r'FR-\d+', current)))
-        )
+        self.assertEqual(pairs, list(zip(original_ids, re.findall(r'FR-\d+', current))))
         self.assertEqual(len(pairs), 26)
         route_pattern = r'^\| ((?:GET|POST) /v1/[^ ]+) \|'
         routes = re.findall(route_pattern, current, re.MULTILINE)

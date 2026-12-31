@@ -1,6 +1,6 @@
 # CO-001 requirement mapping
 
-[Current requirements](CareOps360_CO-001_Requirements_v0.2.1.md) · [Archived GitHub draft](archive/CareOps360_CO-001_Requirements_v0.2.md)
+[Current requirements](CareOps360_CO-001_Requirements_v0.2.1.md) · [Archived GitHub draft](https://github.com/GirishGowdaG/CareOPS360/blob/b258dff2e9a9e2a1049acc6564d7508fa50538f2/docs/archive/CareOps360_CO-001_Requirements_v0.2.md)
 
 The left column uses the 26 IDs at Git commit `dbd8c03` (tag `step-00-v0.2`). Version 0.2.1 keeps those IDs stable. The review describes an earlier, independently numbered plan. Its original ID list is unavailable, so mapping those original numbers remains pending.
 

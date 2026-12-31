@@ -1,6 +1,6 @@
 # Memory and disk budget
 
-See the [evidence table](../step-summaries/step-02B-container-runtime.md) for observed values. Measure Windows free RAM and disk before launch, after Docker settles and immediately after each smoke run. In Task Manager observe Docker Desktop and VmmemWSL working sets at idle. WSL may serve other distributions. A drop in free memory cannot be attributed entirely to Docker. Engine MemTotal is capacity, not consumption.
+See the [Windows deployment notes](../desktop-deployment.md) for observed values. Measure Windows free RAM and disk before launch, after Docker settles and immediately after each smoke run. In Task Manager observe Docker Desktop and VmmemWSL working sets at idle. WSL may serve other distributions. A drop in free memory cannot be attributed entirely to Docker. Engine MemTotal is capacity, not consumption.
 
 The [example](../../infra/wsl/wslconfig.example) proposes a 4 GiB ceiling, four logical CPUs and 2 GiB swap for later evaluation. With about four GiB available to Windows, a four GiB limit alone cannot preserve headroom. Keep roughly two GiB available as a planning margin. Voluntarily close unneeded browser tabs and editors if memory is low. Defer service tests if paging persists.
 

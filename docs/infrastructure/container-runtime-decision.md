@@ -6,4 +6,4 @@ Checked 2026-12-26 against [Microsoft servicing](https://learn.microsoft.com/en-
 
 The [Desktop licensing page](https://docs.docker.com/subscription-billing/desktop-license/) includes personal and educational use in the free categories. Review the agreement personally at first launch. Reassess licensing before any organisational deployment. No paid trial, Kubernetes, additional engine or remote daemon is planned.
 
-See [current status](../step-summaries/step-02B-container-runtime.md) before any setup.
+See [Windows deployment notes](../desktop-deployment.md) before any setup.
