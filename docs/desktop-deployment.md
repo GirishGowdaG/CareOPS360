@@ -1,6 +1,6 @@
 # Windows daily operations
 
-The installed task also publishes the [private React and FastAPI dashboard](online-dashboard.md) from network-online-v2 after the network release. The original network-v1 instructions below describe the preceding installation.
+The installed task also publishes the [private React and FastAPI dashboard](online-dashboard.md) from network-online-v3 after the network release. The original network-v1 instructions below describe the preceding installation.
 
 ## Active ten-hospital workflow
 

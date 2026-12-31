@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from hosted.assistant import answer
+from hosted.assistant import answer, converse
 from pipeline.insights import insights
 from pipeline.network import SITES, calculate, generate
 
@@ -67,3 +67,21 @@ def test_role_scoped_retrieval_and_fallback():
     reply = answer("staff", row, "private peak demand", exact)
     assert reply["mode"] == "Grounded ML answer"
     assert "2026-12-30" in reply["source"] and "12" in reply["answer"]
+
+
+def test_contextual_chat():
+    row = sample()[0]
+    row["scores"] = [{"forecast": n, "day": f"2027-01-0{n}", "baseline": 3} for n in range(1, 8)]
+
+    def select(question, previous, entries):
+        assert previous == "need assistance"
+        assert all(item[0] not in {"Billing", "Claims review"} for item in entries)
+        return [0, 1]
+
+    result = converse(
+        "staff", row, "How about the second day?", "admissions forecast", planner=select
+    )
+    assert "2027-01-02" in result["answer"]
+    assert "2027-01-03" not in result["answer"]
+    result = converse("staff", row, "what do I do now?", "need assistance", planner=select)
+    assert ";" in result["source"]

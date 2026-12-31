@@ -16,31 +16,32 @@ function Chat({audience,site,preview=true}){
   const [history,save]=useState([]),[busy,wait]=useState(false),[input,edit]=useState('');
   const patient=audience==='patient';
   const samples=patient?['How do I register?','Where do I collect lab reports?','How do I get a bill?','What are visiting hours?']:
-    ['How many beds are free?','When is peak demand?','Which service is due?','Who reviews capacity alerts?','How many claims were rejected?'];
+    ['How many beds are free?','When is peak demand?','Which service is due?','Who reviews capacity alerts?'];
   async function ask(text){
-    if(busy||text.trim().length<3)return;
+    if(busy||text.trim().length<2)return;
     wait(true);edit('');
     let item;
     try{
-      const res=await fetch('/v1/ask',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({site,audience,question:text.trim()}),signal:AbortSignal.timeout(30000)});
+      const res=await fetch('/v1/ask',{method:'POST',redirect:'error',headers:headers(),
+        body:JSON.stringify({site,audience,question:text.trim(),previous:history[0]?.text||''}),signal:AbortSignal.timeout(30000)});
+      if(res.status===401){location.reload();return}
       if(!res.ok)throw Error();
       item=await res.json();
     }catch{item={answer:'Unable to load the guide. Refresh and check your sign-in.'}}
     save(prev=>[{...item,text},...prev].slice(0,6));wait(false);
   }
   return <section className="panel chat">
-    <div className="line"><h2>{patient?'Patient help desk':'Staff assistant'} · {site}</h2><span className="badge">{preview?"Owner preview":"Demo guide"}</span></div>
+    <div className="line"><h2>{patient?'Patient help desk':'Staff assistant'} · {site}</h2><span className="badge">{preview?"Admin preview":"Demo guide"}</span></div>
     <p>{patient?'Ask about registration, billing, visiting, accessibility or collecting reports.':'Ask about the selected hospital’s daily results, forecasts, service schedule or demo procedures.'}</p>
-    <p className="notice">Synthetic demonstration. Keep names, IDs and medical details out of chat. No diagnosis, treatment advice or personal records.</p>
+    <p className="notice">Your question and last question go to the Databricks model. Keep names, IDs and medical details out of chat. No diagnosis, treatment advice or personal records.</p>
     <div className="chips">{samples.map(q=><button key={q} disabled={busy} onClick={()=>ask(q)}>{q}</button>)}</div>
     <form onSubmit={e=>{e.preventDefault();ask(input)}}>
-      <input value={input} onChange={e=>edit(e.target.value)} placeholder="Ask a question…" aria-label="Question" required minLength={3} maxLength={240}/>
+      <input value={input} onChange={e=>edit(e.target.value)} placeholder="Type your own question or follow-up…" aria-label="Question" required minLength={2} maxLength={800}/>
       <button disabled={busy}>{busy?'Searching…':'Ask'}</button>
     </form>
-    <div aria-live="polite">{history.map((h,i)=><article key={i}><b>{h.text}</b><p>{h.answer}</p>
+    <div aria-live="polite">{history.map((h,i)=><article key={i}><b>{h.text}</b><p className="reply">{h.answer}</p>
       {h.source&&<span>{h.source} · {h.mode}</span>}</article>)}</div>
-    {history.length>0&&<button onClick={()=>save([])}>Clear chat</button>}
+    {history.length>0&&<button disabled={busy} onClick={()=>save([])}>Clear chat</button>}
   </section>;
 }
 
@@ -102,7 +103,8 @@ function Detail({view,selected,week}){
   </>;
 }
 
-function Dashboard({data, warning}) {
+function Dashboard({data, warning,role,logout}) {
+  const admin=role==='admin';
   const [view,open]=useState('Overview');
   const chat=view.endsWith('chat');
   const [site, choose] = useState('');
@@ -117,7 +119,7 @@ function Dashboard({data, warning}) {
   const late = Date.now()>Date.parse(data.day+'T00:00:00+05:30')+51*3600000;
   return <main>
     <header><div className="brand"><b>✚</b> CareOps <strong>360</strong></div>
-      <span className="badge">Synthetic data</span><button onClick={()=>location.reload()}>↻ Refresh</button></header>
+      <span>{role} / Synthetic data</span><button onClick={logout}>Sign out</button><button onClick={()=>window.dispatchEvent(new Event('sync-report'))}>↻ Refresh</button></header>
     {(warning||late)&&<p role="alert">{warning||'Update overdue. Showing the last verified release.'}</p>}
     <section className="title"><div><small>Daily operations</small>
       <h1>{site?'Hospital '+site:'Hospital network'}</h1>
@@ -125,9 +127,9 @@ function Dashboard({data, warning}) {
       <select aria-label="Hospital" value={site} onChange={e=>choose(e.target.value)}>
       {!chat&&<option value="">All 10 hospitals</option>}{rows.map(r=><option key={r.site} value={r.site}>Hospital {r.site}</option>)}</select>
     </section>
-    <nav aria-label="Workspaces">{views.map(v=><button key={v} aria-pressed={view===v}
+    <nav aria-label="Workspaces">{views.filter(v=>admin||!['Finance','Patient chat','Data quality'].includes(v)).map(v=><button key={v} aria-pressed={view===v}
       onClick={()=>{if(v.endsWith('chat')&&!site)choose(rows[0].site);open(v)}}>{v}</button>)}</nav>
-    {chat?<Chat key={view+site+data.day} site={site} audience={view==='Patient chat'?'patient':'staff'}/>:
+    {chat?<Chat preview={admin} key={view+site+data.day} site={site} audience={view==='Patient chat'?'patient':'staff'}/>:
       view!=='Overview'?<Detail view={view} selected={selected} week={week}/>:<>
     <div className="metrics">{[
       ['Admissions',num(sum(selected.map(r=>r.admissions)))],
@@ -146,10 +148,9 @@ function Dashboard({data, warning}) {
       </div>)}</div>
     </section>
     <section className="panel"><h2>Hospital performance</h2>
-      <div className="scroll"><table><thead><tr>{['Site','Admissions','Beds used','Collected','Claims rejected','Median lab','P90 lab','Stock-out','Next 7 days'].map(t=><th key={t}>{t}</th>)}</tr></thead>
+      <div className="scroll"><table><thead><tr>{['Site','Admissions','Beds used','Collected','Claims rejected','Median lab','P90 lab','Stock-out','Next 7 days'].filter(t=>admin||!['Collected','Claims rejected'].includes(t)).map(t=><th key={t}>{t}</th>)}</tr></thead>
       <tbody>{selected.map(r=><tr key={r.site}><td><button onClick={()=>choose(site?'':r.site)}>{r.site}</button></td>
-      <td>{r.admissions}</td><td>{pct(r.occupancy)}</td><td>{pct(r.collection)}</td>
-      <td>{pct(r.rejection)}</td><td>{r.median_hours.toFixed(1)} h</td><td>{r.p90_hours.toFixed(1)} h</td>
+      <td>{r.admissions}</td><td>{pct(r.occupancy)}</td>{admin&&<><td>{pct(r.collection)}</td><td>{pct(r.rejection)}</td></>}<td>{r.median_hours.toFixed(1)} h</td><td>{r.p90_hours.toFixed(1)} h</td>
       <td>{pct(r.stock_out)}</td><td><b>{num(sum(r.scores.map(s=>s.forecast)))}</b></td></tr>)}</tbody></table></div>
       <footer>Daily snapshots · Forecast totals are rounded after summing. Select a site to inspect its week.</footer>
     </section>
@@ -157,28 +158,61 @@ function Dashboard({data, warning}) {
   </main>;
 }
 
+
+let session='';
+const headers=()=>({'Content-Type':'application/json','X-CareOps-Session':session});
+
+function Patient({data,logout}){
+  const [site,choose]=useState(data.hospitals[0].site);
+  return <main><header><div className="brand">CareOps 360</div>Patient<button onClick={logout}>Sign out</button></header>
+  <section className="title"><h1>Patient services</h1><select aria-label="Hospital" value={site} onChange={e=>choose(e.target.value)}>{data.hospitals.map(r=><option key={r.site} value={r.site}>Hospital {r.site}</option>)}</select></section>
+  <div className="metrics">{[['Appointments','Reception'],['Reports','Laboratory desk'],['Payments','Billing desk'],['Wheelchair access','Reception']].map(([a,b])=><article key={a}><small>{a}</small><h3>{b}</h3></article>)}</div>
+  <Chat key={site} preview={false} site={site} audience="patient"/></main>
+}
+
 function App(){
-  const [data,setData]=useState(null);
-  const [warning,note]=useState('');
+  const [role,choose]=useState('admin'),[data,show]=useState(null),[error,note]=useState(''),[busy,wait]=useState(false);
+  async function logout(){
+    const h=headers();session='';show(null);note('');
+    try{await fetch('/v1/logout',{method:'POST',headers:h})}catch{}
+  }
+  async function load(){
+    const current=session;
+    try{
+      const res=await fetch('/v1/network',{headers:headers(),cache:'no-store',redirect:'error'});
+      if(!res.ok)throw Error();
+      const payload=await res.json();
+      if(current===session)show(payload);
+    }catch{if(current===session){session='';show(null);note('Session unavailable. Sign in again.');}}
+  }
   useEffect(()=>{
-    async function update(){
-      try{
-        const auth=await fetch('/v1/access',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000)});
-        if(!auth.ok){setData(null);note('Sign in with an assigned Databricks account.');return}
-        const access=await auth.json();
-        if(access.role!=='owner'){setData({access});note('');return}
-        const res=await fetch('/v1/network',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000)});
-        if([401,403].includes(res.status)){setData(null);note('Use the owner’s Databricks account to open this dashboard.');return;}
-        if(!res.ok)throw Error();
-        setData(await res.json());note('');
-      } catch {setData(null);note('Unable to refresh. Reload to check your Databricks sign-in and app status.');}
-    }
-    update();
-    const timer=setInterval(update,300000);
-    return ()=>clearInterval(timer);
+    const sync=()=>{if(session)load()};
+    const timer=setInterval(sync,300000);
+    window.addEventListener('sync-report',sync);
+    return ()=>{clearInterval(timer);window.removeEventListener('sync-report',sync)};
   },[]);
-  if(data?.access)return <main><header><div className="brand">CareOps 360</div></header>
-    <Chat key={data.access.role+data.access.site} site={data.access.site} audience={data.access.role} preview={false}/></main>;
-  return data?<Dashboard data={data} warning={warning}/>:<main><h1>CareOps 360</h1><p>{warning||'Checking daily reports…'}</p>{warning&&<button onClick={()=>location.reload()}>Reload</button>}</main>;
+  async function login(e){
+    e.preventDefault();wait(true);note('');
+    const password=new FormData(e.target).get('password');e.target.reset();
+    try{
+      const res=await fetch('/v1/login',{method:'POST',headers:headers(),body:JSON.stringify({role,password}),redirect:'error'});
+      if(!res.ok){note(res.status===429?'Wait a minute and try again.':'Check the role and password.');return}
+      session=(await res.json()).token;
+      await load();
+    }catch{note('Unable to sign in. Check your workspace connection.')}finally{wait(false)}
+  }
+  if(data)return role==='patient'?<Patient data={data} logout={logout}/>:<Dashboard data={data} role={role} logout={logout}/>;
+  return <main className="login"><section className="panel">
+    <div className="brand"><b>+</b>CareOps <strong>360</strong></div>
+    <h1>Sign in</h1><p>Choose a demo account for the ten-hospital network.</p>
+    <nav>{['admin','staff','patient'].map(r=><button disabled={busy} key={r} aria-pressed={role===r} onClick={()=>{choose(r);note('')}}>{r==='admin'?'Admin':r==='staff'?'Hospital staff':'Patient'}</button>)}</nav>
+    <p>{{admin:'Network reports, finance and both assistants',staff:'Operations, forecasts and staff assistant',patient:'Patient services and help desk'}[role]}</p>
+    <form onSubmit={login} key={role}><input type="hidden" name="username" autoComplete="username" value={role}/>
+    <label htmlFor="pw">Demo password</label>
+    <input id="pw" type="password" name="password" autoComplete="current-password" required maxLength={128}/>
+    <button disabled={busy}>{busy?'Signing in...':'Sign in'}</button></form>
+    {error&&<p role="alert">{error}</p>}
+    <footer>Synthetic data only. Do not enter your Databricks password.</footer>
+  </section></main>
 }
 createRoot(document.getElementById('root')).render(<App/>);

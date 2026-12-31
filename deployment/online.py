@@ -70,6 +70,7 @@ def publish(bundle):
     cfg = load("online.bin")
     assets = {f: (Path("hosted") / f).read_bytes() for f in FILES}
     assets["app.js"] = bundle.read_bytes()
+    assets["roles.json"] = encode(load("demo-logins.bin")["verifiers"])
     grants = load("chat-access.bin") if (HOME / "chat-access.bin").is_file() else {}
     for email, grant in grants.items():
         if (

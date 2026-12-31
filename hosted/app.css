@@ -51,3 +51,12 @@ form input{font:inherit;border-radius:9px;border:1px solid #aecac6;min-width:140
 .chat article{margin:12px 0;overflow-wrap:anywhere}
 .chat article span{font-size:12px;color:#075e59}
 button:disabled{opacity:.65}
+
+.login{max-width:680px;padding-top:8vh}
+.login .panel{padding:clamp(20px,4vw,44px)}
+.login h1{margin-top:32px}
+.login form{display:grid;gap:12px}
+.login nav button{flex:1}
+.login form input{width:100%}
+.reply{white-space:pre-line}
+.chat input{width:100%}

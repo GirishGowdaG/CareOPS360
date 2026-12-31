@@ -1,5 +1,9 @@
 # CareOps 360 change history
 
+## 2027-01-01 | Shared demo access
+
+Added three role logins behind Databricks sign-in, server-side filtering, a local password viewer and free-text evidence selection with one-question context. Verified all three role logins, H10 chat responses, session revocation and ten-site role filtering through the deployed API. Corrected ordinal forecast questions. Passed 31 tests, 65 subtests and 13 API and reporting tests. Shared demo accounts do not identify individual users.
+
 ## 2026-12-31 | Online dashboard 02
 
 Published eight operating views and two chat views across ten synthetic sites. Added 30 simulated equipment service dates and role-specific retrieval with a cited fallback. The signed-in Chrome app showed the network totals, equipment register and forecast table. Both chats returned model answers with sources. Verified 108 local render combinations, 30 unit tests, 65 subtests, 12 API and reporting tests and a same-day Windows task repeat. No chat-only accounts were assigned. The first unattended daily run remains pending.

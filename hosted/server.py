@@ -1,24 +1,35 @@
 """Read-only FastAPI deployment behind the Databricks Apps identity proxy."""
 
+import hashlib
 import json
 import os
+import secrets
+import time
 from pathlib import Path
+from threading import Lock
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 if __package__:
-    from .assistant import answer
+    from .assistant import converse
 else:
-    from assistant import answer
+    from assistant import converse
+
+
+class Login(BaseModel):
+    role: Literal["admin", "staff", "patient"]
+    password: str = Field(min_length=1, max_length=128)
 
 
 class Question(BaseModel):
     audience: Literal["patient", "staff"]
     site: str = Field(pattern=r"^H(0[1-9]|10)$")
-    question: str = Field(min_length=3, max_length=240)
+    question: str = Field(min_length=2, max_length=800)
+    previous: str = Field(default="", max_length=800)
 
 
 def create_app(root):
@@ -28,7 +39,16 @@ def create_app(root):
     grants_file = root / "chat-access.json"
     grants = json.loads(grants_file.read_bytes()) if grants_file.exists() else {}
     data = json.loads((root / "release.json").read_bytes())
+    auth_file = root / "roles.json"
+    accounts = json.loads(auth_file.read_bytes()) if auth_file.exists() else {}
+    sessions = {}
+    attempts = {}
+    lock = Lock()
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid(request, exc):
+        return JSONResponse({"detail": "Invalid input"}, status_code=422)
 
     @app.middleware("http")
     async def protect(request, call_next):
@@ -55,42 +75,118 @@ def create_app(root):
     async def css():
         return FileResponse(root / "app.css", media_type="text/css")
 
-    def identity(request):
-        # Only deploy behind Databricks Apps. Never trust client-supplied identities on a raw port.
+    def email_of(request):
         emails = request.headers.getlist("x-forwarded-email")
         if not emails:
             raise HTTPException(401)
-        if len(emails) != 1:
+        if len(emails) != 1 or not emails[0]:
             raise HTTPException(403)
-        email = emails[0].casefold()
-        if email == owner:
-            return None
-        grant = grants.get(email)
-        if not grant or grant.get("role") not in {"patient", "staff"}:
+        return emails[0].casefold()
+
+    def identity(request):
+        email = email_of(request)
+        token = request.headers.get("x-careops-session", "")
+        if token:
+            with lock:
+                item = sessions.get(token)
+            if not item or item[0] != email or item[2] <= time.monotonic():
+                raise HTTPException(401)
+            return {"role": item[1]}
+        if email != owner:
+            if email in grants:
+                return grants[email]
             raise HTTPException(403)
-        return grant
+        raise HTTPException(401)
+
+    @app.post("/v1/login")
+    def login(request: Request, form: Login):
+        email = email_of(request)
+        if email != owner or request.headers.get("sec-fetch-site", "same-origin") != "same-origin":
+            raise HTTPException(403)
+        now = time.monotonic()
+        with lock:
+            recent = [t for t in attempts.get(email, []) if now - t < 60]
+            if len(recent) >= 12:
+                raise HTTPException(429)
+            attempts[email] = recent + [now]
+        entry = accounts.get(form.role)
+        if not entry:
+            raise HTTPException(503)
+        hashed = hashlib.pbkdf2_hmac(
+            "sha256", form.password.encode(), bytes.fromhex(entry["salt"]), 600000
+        )
+        if not secrets.compare_digest(hashed.hex(), entry["hash"]):
+            raise HTTPException(401)
+        token = secrets.token_urlsafe(32)
+        with lock:
+            for key in list(sessions):
+                if sessions[key][2] <= now:
+                    del sessions[key]
+            sessions[token] = (email, form.role, now + 1800)
+        return {"token": token, "role": form.role}
+
+    @app.post("/v1/logout")
+    def logout(request: Request):
+        identity(request)
+        with lock:
+            sessions.pop(request.headers.get("x-careops-session", ""), None)
+        return {"ok": True}
 
     @app.get("/v1/access")
     async def access(request: Request):
-        return identity(request) or {"role": "owner"}
+        return identity(request)
 
     @app.get("/v1/network")
     async def network(request: Request):
-        if identity(request) is not None:
+        grant = identity(request)
+        if "site" in grant:
             raise HTTPException(403)
-        return data
+        if grant["role"] == "admin":
+            return data
+        fields = {"site"}
+        if grant["role"] == "staff":
+            fields.update(
+                [
+                    "day",
+                    "admissions",
+                    "occupancy",
+                    "occupied",
+                    "free",
+                    "discharges",
+                    "stay_days",
+                    "median_hours",
+                    "p90_hours",
+                    "tests",
+                    "over_four",
+                    "stock_out",
+                    "units",
+                    "used",
+                    "history",
+                    "assets",
+                    "scores",
+                ]
+            )
+        return {
+            "day": data["day"],
+            "hospitals": [{k: v for k, v in r.items() if k in fields} for r in data["hospitals"]],
+        }
 
     @app.post("/v1/ask")
     def ask(request: Request, query: Question):
         grant = identity(request)
-        if grant and (query.site != grant.get("site") or query.audience != grant["role"]):
+        if grant.get("site", query.site) != query.site or grant["role"] not in {
+            "admin",
+            query.audience,
+        }:
             raise HTTPException(403)
         if request.headers.get("sec-fetch-site", "same-origin") != "same-origin":
             raise HTTPException(403)
         site = next((r for r in data["hospitals"] if r["site"] == query.site), None)
         if site is None:
             raise HTTPException(404)
-        return answer(query.audience, site, query.question)
+        return converse(
+            query.audience, site, query.question, query.previous, grant["role"] == "admin"
+        )
 
     return app
 
