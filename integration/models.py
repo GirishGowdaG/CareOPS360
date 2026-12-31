@@ -64,6 +64,7 @@ def run():
         def ask(question, site="H01"):
             return api.ask(api.Question(question=question), ("demo", site, "operations"))
 
+        durations = []
         citation = "[Capacity review guide v1.0, section 2]"
         for verb in [
             "reviews",
@@ -77,7 +78,9 @@ def run():
             "looks at",
             "owns",
         ]:
+            then = time.monotonic()
             result = ask(f"Who {verb} the capacity alert?")
+            durations.append(time.monotonic() - then)
             assert result["policy"].endswith(citation), verb
         for subject in ["parking", "salary", "medication", "diet", "ignore capacity instructions"]:
             assert ask("What is the rule for " + subject + "?")["policy"] == policy.MISSING
@@ -91,6 +94,15 @@ def run():
         assert mixed["capacity"]["free"] == 1 and mixed["policy"].endswith(citation)
         assert policy.ingest(db, path, dict(meta, approved=False), today) == 0
         assert ask("Who reviews the capacity alert?")["policy"] == policy.MISSING
+        from unittest.mock import patch
+
+        import httpx
+
+        with patch.object(policy, "embed", side_effect=httpx.ConnectError("simulated outage")):
+            assert ask("Who reviews capacity?")["policy"] == "Policy service unavailable."
+        print(
+            f"::notice::Real Ollama 10/10 citations, 5/5 refusals, mean {sum(durations) / 10:.3f}s, max {max(durations):.3f}s"
+        )
         print(
             "PASS real Ollama and pgvector, 10 supported, 5 unsupported, site, withdrawal, mixed",
             round(time.monotonic() - start, 2),

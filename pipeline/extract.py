@@ -8,8 +8,6 @@ import time
 from base64 import b64encode
 from datetime import date
 
-import httpx
-
 from careops360.batch import SOURCES, stage
 from careops360.ward import unique_keys
 
@@ -23,6 +21,8 @@ def parse(raw):
 
 
 def movements(port):
+    import httpx
+
     output = []
     token = 0
     total = None

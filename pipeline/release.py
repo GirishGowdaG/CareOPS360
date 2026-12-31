@@ -7,9 +7,6 @@ from collections import defaultdict
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
-import pyarrow as pa
-from deltalake import DeltaTable, write_deltalake
-
 from careops360.batch import Snapshot, reconcile
 from careops360.ward import decode
 from pipeline.extract import encode, parse, verify
@@ -17,10 +14,15 @@ from pipeline.warehouse import balances, elapsed, kpis, periods, resolve
 
 
 def read(path):
+    from deltalake import DeltaTable
+
     return DeltaTable(str(path)).to_pyarrow_table().to_pylist()
 
 
 def freeze(path, rows):
+    import pyarrow as pa
+    from deltalake import DeltaTable, write_deltalake
+
     if not rows:
         raise ValueError("empty table")
     if not DeltaTable.is_deltatable(str(path)):
@@ -38,6 +40,8 @@ def freeze(path, rows):
 
 
 def current(root):
+    from deltalake import DeltaTable
+
     control = root / "control"
     if not DeltaTable.is_deltatable(str(control)):
         freeze(control, [{"batch": 0, "prior": -1, "digest": "", "bounds": "{}"}])
@@ -46,6 +50,8 @@ def current(root):
 
 
 def promote(root, batch, prior, digest, bounds):
+    from deltalake import DeltaTable
+
     desired = {"batch": batch, "prior": prior, "digest": digest, "bounds": encode(bounds).decode()}
     table = DeltaTable(str(root / "control"))
     table.update(new_values=desired, predicate=f"batch = {int(prior)}")

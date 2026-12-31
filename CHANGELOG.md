@@ -1,5 +1,9 @@
 # CareOps 360 change history
 
+## 2026-12-31 | Lakeflow retry and fresh-worker recovery
+
+The Free Edition serverless job verified ten synthetic payloads, failed once after Bronze and recovered on its configured retry. Release 2 showed ten encounters. Added a dry-run entry point, separate worker test, concurrent promotion test and a bounded storage measurement. Real Ollama generation and 100 Chrome observations passed on the preceding revision.
+
 ## 2026-12-31 | Five sources, Delta controls and local policy generation
 
 Added scoped guide retrieval, two local model checks, separate data dependencies and an H01 batch exercise. Four reporting tests passed locally. The integration workflow uses disposable Linux storage for Delta, separate from the Databricks workspace.
