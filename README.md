@@ -2,6 +2,16 @@
 
 A learning project for hospital operations and revenue reporting across ten fictional hospitals in India. The first example starts at hospital H01 with synthetic data. The four planned capabilities are live bed occupancy, daily reconciliation, seven-day admission forecasts and answers grounded in approved policy documents.
 
+## Cloud prototype • 31 December 2026
+
+The [Databricks notebook](databricks/release_checks.py) processes 3,650 synthetic daily counts from ten hospitals. It keeps the original JSON lines in Bronze, validates them before Silver, and exposes a batch in Gold only after the totals match. Tests cover an interrupted load, replay, bad dates and unknown hospitals.
+
+The seven-day forecast produced 70 predictions. On held-out synthetic dates, the random forest missed by 3.34 admissions on average versus 4.91 for the same weekday last week. MLflow returned 32 metrics. A second Delta write left all 70 predictions unchanged.
+
+To reproduce the experiment, import the Python source as a Databricks notebook and run both cells in order in an isolated workspace with permission to create the lab schema and Volume. Use one writer at a time. Check [SQL diagnostics](sql/release_quality.sql) and the [26-requirement audit](docs/cloud-audit.md) for acceptance criteria and limits.
+
+The live ward and policy assistant remain simulations. The [local runtime drafts](docs/runtime-preflight.md) require verified image digests and testing on a personal computer. No production deployment is claimed.
+
 ## Step 02B | Container setup in progress
 
 [Check the current host blocker and evidence](docs/step-summaries/step-02B-container-runtime.md) before setup. The Python command now rejects duplicate JSON names. Docker integration remains separate from the local test suite.
