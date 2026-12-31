@@ -124,3 +124,34 @@ def test_policy(monkeypatch):
     assert ask("Who reviews capacity?") == policy.MISSING
     db.execute.return_value.fetchone.return_value = None
     assert ask("Who reviews capacity?") == policy.MISSING
+
+
+def test_sessions(monkeypatch):
+    from services import sessions
+
+    password = secrets.token_hex(16)
+    user = sessions.account(password, "H01", "operations")
+    monkeypatch.setenv("CAREOPS_USERS", json.dumps({"operator": user}))
+
+    async def exercise():
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=api.app),
+            base_url=sessions.ORIGIN,
+            headers={"origin": sessions.ORIGIN},
+        ) as client:
+            creds = {"username": "operator", "password": password}
+            bad = await client.post("/v1/session", json=dict(creds, username="!"))
+            assert bad.status_code == 422 and password not in bad.text
+            signed = await client.post("/v1/session", json=creds)
+            assert signed.status_code == 200 and "httponly" in signed.headers["set-cookie"].lower()
+            assert (await client.get("/v1/hospitals/H02/capacity")).status_code == 403
+            assert (await client.get("/v1/dashboard?site=H02")).status_code == 400
+            assert (await client.post("/v1/alerts/1/acknowledge")).status_code == 403
+            token = {"x-csrf-token": signed.json()["csrf"]}
+            assert (await client.delete("/v1/session", headers=token)).status_code == 200
+            assert (await client.get("/v1/alerts")).status_code == 401
+            await client.post("/v1/session", json=creds)
+            sessions.sessions[client.cookies[sessions.COOKIE]]["expires"] = 0
+            assert (await client.get("/v1/alerts")).status_code == 401
+
+    asyncio.run(exercise())

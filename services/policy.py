@@ -50,7 +50,7 @@ def ingest(db, path, meta, today):
 
     def withdraw():
         with db.transaction():
-            db.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (json.dumps(scope),))
+            db.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (json.dumps(scope[:3]),))
             db.execute(
                 """UPDATE co.policies SET approved=false WHERE site=%s AND role_scope=%s
               AND document=%s AND revision=%s AND approved""",
@@ -76,7 +76,7 @@ def ingest(db, path, meta, today):
         raise ValueError("invalid document")
     added = 0
     with db.transaction():
-        db.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (json.dumps(scope),))
+        db.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (json.dumps(scope[:3]),))
         if db.execute(
             """SELECT 1 FROM co.policies WHERE site=%s AND role_scope=%s
             AND document=%s AND revision=%s AND content_hash IS DISTINCT FROM %s LIMIT 1""",

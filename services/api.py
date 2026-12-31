@@ -9,12 +9,15 @@ from contextlib import contextmanager
 import psycopg
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import StreamingResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from services import sessions
 from services.policy import MISSING, answer
 
 app = FastAPI(title="CareOps 360", version="0.5-dev")
+app.include_router(sessions.router)
 REPORTS = {
     "dashboard": {"operations", "analyst"},
     "claims": {"finance"},
@@ -26,7 +29,18 @@ REPORTS = {
 }
 
 
-def identity(authorization: str = Header(default="")):
+@app.exception_handler(RequestValidationError)
+async def invalid_input(request, exc):
+    return JSONResponse(status_code=422, content={"detail": "Invalid request"})
+
+
+def identity(request: Request, authorization: str = Header(default="")):
+    if request.query_params:
+        raise HTTPException(400, "Unexpected filter")
+    if not authorization:
+        return sessions.authenticate(request)
+    if request.headers.get("origin") or sessions.COOKIE in request.cookies:
+        raise HTTPException(403)
     scheme, _, token = authorization.partition(" ")
     accounts = json.loads(os.environ.get("CAREOPS_ACCOUNTS", "{}"))
     if scheme != "Bearer" or len(token) < 24 or token not in accounts:
@@ -167,6 +181,10 @@ async def events(request: Request, last_event_id: int = Header(default=0, ge=0),
     async def stream():
         cursor = last_event_id
         while not await request.is_disconnected():
+            if sessions.COOKIE in request.cookies and not sessions.valid(
+                request.cookies[sessions.COOKIE]
+            ):
+                return
             rows = await asyncio.to_thread(changes, site, cursor)
             for seq, occupied, staffed, recorded in rows:
                 data = json.dumps(
@@ -184,7 +202,7 @@ async def events(request: Request, last_event_id: int = Header(default=0, ge=0),
                 cursor = seq
             if not rows:
                 yield ": heartbeat\n\n"
-                await asyncio.sleep(1)
+                await asyncio.sleep(0.35)
 
     return StreamingResponse(stream(), media_type="text/event-stream")
 

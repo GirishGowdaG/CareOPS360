@@ -15,6 +15,7 @@ from integration.browser_stack import exercise_browser
 from integration.daily import exercise_daily
 from integration.vector_stack import exercise_vector
 from services.api import REPORTS, app
+from services.sessions import account
 
 
 def exercise_http(db):
@@ -89,7 +90,11 @@ def exercise_http(db):
         exercise_daily(db)
         exercise_vector(db)
         if os.environ.get("CAREOPS_BROWSER_TEST") == "1":
-            exercise_browser(db, ops["Authorization"].removeprefix("Bearer "))
+            browser_password = secrets.token_hex(24)
+            os.environ["CAREOPS_USERS"] = json.dumps(
+                {"operator": account(browser_password, "H01", "operations")}
+            )
+            exercise_browser(db, browser_password)
     finally:
         server.should_exit = True
         worker.join(timeout=8)

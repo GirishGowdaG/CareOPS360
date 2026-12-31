@@ -189,7 +189,9 @@ def train(root, source, cutoff, release):
         target_alias="t",
     ).when_not_matched_insert_all().execute()
     verify_scores(read(target), cutoff)
-    print("PASS 70 predictions", choice, metrics["all_rf"], metrics["all_weekly"])
+    print(
+        f"""::notice::Forecast 70 rows. Selected {choice}. Test MAE RF {metrics["all_rf"]:.4f}, weekly {metrics["all_weekly"]:.4f}"""
+    )
     return scores
 
 

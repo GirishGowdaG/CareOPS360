@@ -150,6 +150,19 @@ def exercise(db, root, port):
         for r in [{"site": "H99"}, {"site": "H01", "day": "2026-02-30"}]
     ]
     assert len(validate(bad)[1]) == 2
+    # Keep invalid input isolated in its own next batch and verify durable quarantine.
+    invalid = root / "invalid"
+    invalid.mkdir()
+    feeds(invalid, 2)
+    (invalid / "finance.json").write_bytes(encode([parse(r["raw"]) for r in bad]))
+    candidate = extract(
+        db, invalid, invalid, port, 3, date(2026, 4, 6), json.loads(active["bounds"]), 12
+    )
+    rejected(ValueError, release, lake, candidate, settings, expected)
+    assert current(lake) == active
+    (quarantine,) = lake.glob("*/quarantine")
+    assert len(read(quarantine)) == 2
+    assert all(row["reason"] for row in read(quarantine))
     copy = root / "corrupted"
     import shutil
 

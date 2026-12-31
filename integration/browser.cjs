@@ -11,14 +11,15 @@ const assert = require('node:assert/strict');
     page.on('request', req => { if(req.url().endsWith('/v1/live/events')) requests++; });
     await page.route('**/v1/live/events', route => route.abort(), {times:1});
     await page.goto('http://127.0.0.1:3000');
-    await page.getByLabel('Access token').fill((await input.next()).value);
+    await page.getByLabel('Username').fill('operator');
+    await page.getByLabel('Password').fill((await input.next()).value);
     await page.getByRole('button',{name:'Continue'}).click();
-    await page.getByRole('button',{name:'Capacity',exact:true}).click();
+
     const count = n => page.getByRole('heading',{name:n+' of 10 beds occupied'}).waitFor({timeout:15000});
     await count(9);
     await page.getByText(/Disconnected/).waitFor({timeout:10000});
     console.log('ready');
-    for (const target of [8,9,9,8]) {
+    for (const target of [8,9,9,8,...Array.from({length:100},(_,i)=>i%2?8:9)]) {
       const seq = (await input.next()).value;
       try {
         await page.locator('h2[data-sequence="'+seq+'"]').waitFor({timeout:15000});
@@ -33,7 +34,7 @@ const assert = require('node:assert/strict');
     }
     assert.ok(requests >= 2);
     await page.getByRole('button',{name:'Sign out'}).click();
-    await page.getByLabel('Access token').waitFor();
+    await page.getByLabel('Password').waitFor();
   } finally {
     await browser.close();
     process.stdin.destroy();
