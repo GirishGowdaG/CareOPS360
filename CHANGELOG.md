@@ -1,5 +1,9 @@
 # CareOps 360 change history
 
+## 2026-12-31 | Steps 02B, 02C and 10 | Isolated integration checks
+
+Pinned four registry manifests and added separate package and service jobs. The service exercise requires a fresh runner and reads no repository secrets. CI outcome must be checked separately before acceptance.
+
 ## 2026-12-31 | Steps 02B–10 | Completion branch in progress
 
 - Added ward transitions, reconciliation and manifest staging, PostgreSQL migrations, Kafka and Mailpit workers, a local policy adapter, FastAPI routes and a Next.js client.

@@ -116,7 +116,7 @@ function Invoke-CareOpsSmoke {
     $config = Invoke-CareOpsProbe docker.exe ($compose + @('config','--quiet'))
     if ($config.Code) { Write-Host 'FAIL Compose configuration'; return 3 }
     Write-Host 'PASS Compose configuration'
-    $image = 'docker.io/library/hello-world:linux'
+    $image = 'docker.io/library/hello-world@sha256:5e22040d441e5fb3aed38368acbe8486b575d7018df38dbdfbc7311fbb2ef3a9'
     foreach ($mode in 'Docker','Compose') {
         $command = if ($mode -eq 'Docker') {
             $LocalArgs + @('run','--rm','--network','none','--read-only','--cap-drop','ALL',$image)

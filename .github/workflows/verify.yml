@@ -1,0 +1,55 @@
+name: CareOps verification
+on:
+  push:
+    branches: [feature/careops-completion]
+  pull_request:
+    branches: [main, careops-cloud-review]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: src
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '24'
+      - run: python -m pip install -r requirements-services.lock && python -m pip check
+      - run: python -m ruff check . && python -m ruff format --check . && python -m mypy src/careops360
+      - run: node tests/demo.cjs && python -m pytest -q --cov=careops360 && python -m pytest -q integration/test_api.py
+      - run: npm --prefix web ci --ignore-scripts && npm --prefix web run build
+  services:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PYTHONPATH: src
+      CAREOPS_ISOLATED_TEST: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r requirements-services.lock
+      - name: Exercise disposable broker, database and inbox
+        run: |
+          set -eu
+          export PG_BOOTSTRAP_PASSWORD="$(openssl rand -hex 24)"
+          stack() { docker compose --env-file infra/images.env -f infra/compose.yaml "$@"; }
+          stack up -d --wait --wait-timeout 150
+          for i in {1..20}; do
+            if stack exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --list; then break; fi
+            sleep 2
+          done
+          stack exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --topic careops360.stays.v1 --partitions 1 --replication-factor 1
+          python -m integration.real_stack
