@@ -2,6 +2,10 @@
 
 CareOps 360 is a hospital operations demo using synthetic data. It combines a live ward display for H01 with a daily reporting and forecasting workflow for ten hospitals.
 
+## Online dashboard
+
+Open **careops360-network** in Databricks Apps and sign in with the workspace owner account. The private React and FastAPI dashboard shows all ten hospitals and seven days of forecasts. The Windows task publishes each new daily report. Free Edition can stop the app after 24 hours. See the [access and deployment guide](docs/online-dashboard.md).
+
 ## Daily operations
 
 At 01:00 IST, the Windows task processes the previous day for H01 through H10. It checks five simulated feeds per hospital, uploads one verified bundle to a Databricks Volume and starts a Lakeflow job. A shared Random Forest uses a year of daily counts to predict admissions for the next seven days.

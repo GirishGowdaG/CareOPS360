@@ -1,5 +1,9 @@
 # CareOps 360 change history
 
+## 2026-12-31 | Online dashboard 01
+
+Deployed an owner-restricted React and FastAPI app on Databricks Free Edition with ten synthetic sites and 70 predictions. Connected the existing Windows task and verified a same-day repeat with result 0. Ten API and reporting tests passed and the locked React rebuild matched the deployed bundle. The first overnight update is pending. See [online operations](docs/online-dashboard.md) for access and free compute limits.
+
 ## 2026-12-31 | Repository cleanup 01
 
 Kept the current architecture, requirements and connected implementation. Retired older diagrams, duplicate planning documents, interim step notes and the original standalone simulation to Git history. Updated the project guide and checks for the current design. Ruff passed along with 28 tests and 65 subtests. Core package coverage was 99.14%. The first unattended daily run still needs observation.

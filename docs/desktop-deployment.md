@@ -1,5 +1,7 @@
 # Windows daily operations
 
+The installed task also publishes the [private React and FastAPI dashboard](online-dashboard.md) from network-online-v1 after the network release. The original network-v1 instructions below describe the preceding installation.
+
 ## Active ten-hospital workflow
 
 The existing **CareOps360-H01-Local** task now covers H01 through H10. It runs at 01:00 IST under the signed-in Windows account. Keep the computer awake and online with Docker Desktop available. Windows can start a missed run later. Each invocation processes up to three outstanding dates in order. Failures retry twice at 20-minute intervals. Free Edition compute limits and an expired login can delay processing.

@@ -62,3 +62,8 @@ test-results/
 .docker/
 *.msi
 *.exe
+
+# Private hosted deployment files
+/hosted/owner.txt
+/hosted/release.json
+/hosted/app.js

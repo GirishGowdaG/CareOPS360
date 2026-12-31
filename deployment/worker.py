@@ -27,6 +27,10 @@ def execute():
     log.info("Task started")
     try:
         main()
+        if "--online" in sys.argv:
+            from deployment.online import publish
+
+            publish(base / "hosted/app.js")
     except Exception as exc:  # noqa: BLE001 - scheduler receives a nonzero exit without private details
         log.error("Task failed %s", type(exc).__name__)
         return 1
