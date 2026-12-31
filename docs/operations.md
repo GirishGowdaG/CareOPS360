@@ -15,14 +15,9 @@ The dry run checks two manifest files containing 50 and 54 source records. On a 
 
 The [Lakeflow record](lakeflow-evidence.md) describes the separate managed Volume run. Serverless input files were reproduced from the same examples. No cloud server opens a connection into the PC.
 
-## Optional Windows scheduling
+## Windows scheduling
 
-The observed Windows dry run used the Python module directly. The three PowerShell launchers passed syntax checks only. No execution policy was changed. There is no installed recurring task. Use a dedicated Windows analytics environment with compatible Delta packages and a successful manual run before enabling writes.
-
-1. In Task Scheduler choose Create Task. Name it CareOps360-H01-Local. Keep the current user's normal privileges. Choose a daily trigger at 01:00 India time, adjusted for the PC time zone.
-2. Use the absolute virtual environment Python executable as the action. Set Start in to the checkout root. Set the arguments to `-m pipeline.daily checks/private/h01 checks/private/lake`. Install the repository package in that environment so imports work without an interactive shell.
-3. Enable running after a missed start, skip overlapping starts and retry once after five minutes. Inspect history. Add `--apply` only for the local analytics run after dry-run verification. The command processes prepared manifests in order. It does not generate a new feed every day.
-4. To stop the schedule, locate the exact task, verify the action and owner, and disable it. Remove only that task if it is no longer needed. Keep staged inputs and Delta history.
+See [desktop deployment](desktop-deployment.md) for the installed daily task, missed starts, the managed Volume transfer and the six verified AI/BI measures. The local dry run above is independent of the scheduled cloud workflow.
 
 ## Application and access
 
@@ -55,4 +50,4 @@ All roles are hospital scoped. A restricted policy reader cannot read capacity o
 
 ## Limits for deployment
 
-The Linux lab is disposable. It uses one Kafka partition and one hospital for the connected daily workflow. The ten-site history and separate storage benchmark are synthetic. Daily source automation, cloud-to-PC publication of actual cloud aggregates, Databricks AI/BI and a production security review are outside the evidence. A connection failure after SMTP acceptance can still produce an uncertain delivery. The restore drill compares five PostgreSQL tables in a second database on the same runner. It is not a remote disaster-recovery exercise.
+The Linux lab is disposable. It uses one Kafka partition and one hospital for the connected daily workflow. The ten-site history and separate storage benchmark are synthetic. The desktop round trip is limited to approved synthetic H01 records. Production feeds and a production security review are outside the evidence. A connection failure after SMTP acceptance can still produce an uncertain delivery. The restore drill compares five PostgreSQL tables in a second database on the same runner. It is not a remote disaster-recovery exercise.

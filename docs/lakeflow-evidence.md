@@ -38,4 +38,4 @@ run(w, me, "checks/private/h01")
 
 If automation is unavailable, inspect the existing job's notebook source and parameters. In Catalog Explorer open the isolated schema and its landing Volume. For a fresh isolated lab, upload the source folders preserving their paths, the reviewed core archive, settings and controls, then both manifests last. Use a fresh schema matching the notebook guard. Supply the schema, the five SHA-256 hashes as the hashes JSON parameter and interrupt set to once. Configure one retry. Never reuse a volume with changed content.
 
-There is no recurring cloud trigger. This run used finite manifest reads. It did not test Auto Loader, a Databricks AI/BI dashboard or automatic transfer from the Windows host.
+The original replay remains on demand. The later [Windows daily worker](desktop-deployment.md) triggers a separate job. This run used finite manifest reads. It did not test Auto Loader, a Databricks AI/BI dashboard or automatic transfer from the Windows host.

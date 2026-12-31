@@ -1,0 +1,3 @@
+-r requirements-services.lock
+databricks-sdk==0.180.0
+pywin32==312

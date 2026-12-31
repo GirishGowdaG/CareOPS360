@@ -1,0 +1,17 @@
+services:
+  db:
+    mem_limit: 224m
+    command: ['postgres','-c','shared_buffers=24MB','-c','max_connections=24','-c','work_mem=1MB']
+    restart: unless-stopped
+  mailpit:
+    mem_limit: 64m
+    restart: unless-stopped
+  kafka:
+    mem_limit: 480m
+    restart: unless-stopped
+    environment:
+      KAFKA_HEAP_OPTS: '-Xms96m -Xmx192m -XX:ActiveProcessorCount=2'
+      KAFKA_NUM_NETWORK_THREADS: '2'
+      KAFKA_NUM_IO_THREADS: '2'
+      KAFKA_NUM_PARTITIONS: '1'
+      KAFKA_LOG_RETENTION_HOURS: '168'

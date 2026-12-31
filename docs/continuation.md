@@ -79,4 +79,4 @@ Use an isolated Free Edition workspace. Run databricks/00_probe.sql to inspect t
 
 ## Release boundaries
 
-This is a synthetic learning project. The H01 job is on demand. Its input is a controlled replay. The separate Linux integration uses real disposable services. The Windows launchers have been parsed and the Python dry run was executed. Windows Docker, scheduled daily ingestion, a fully automated cloud round trip, an AI/BI dashboard and production hardening remain unverified. See the operator guide for the demo, local setup and limitations.
+This is a synthetic learning project. The H01 job is on demand. Its input is a controlled replay. The separate Linux integration uses real disposable services. The Windows launchers have been parsed and the Python dry run was executed. The later [Windows deployment](desktop-deployment.md) adds a scheduled synthetic round trip, a verified Docker stack and a published Databricks dashboard. The first clock-triggered execution and production hardening remain unverified. See the operator guide for the demo, local setup and limitations.

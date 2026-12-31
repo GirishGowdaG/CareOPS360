@@ -1,5 +1,9 @@
 # CareOps 360 change history
 
+## 2026-12-31 | Windows daily deployment
+
+Verified Docker Desktop, Kafka, PostgreSQL and Mailpit on the personal PC. The new finite Lakeflow job received 54 synthetic source rows and returned six checked reports. All six AI/BI cards rendered in Chrome. Task Scheduler registered the 01:00 IST trigger and returned 0 on a manual same-day repeat. See the [deployment record](docs/desktop-deployment.md).
+
 ## 2026-12-31 | Completion branch handover
 
 The connected [GitHub workflow](https://github.com/GirishGowdaG/CareOPS360/actions/runs/53002038784) passed the five-source integration, recovery, forecasting, seven browser reports and restore drill. A previous fresh-worker run failed. Synchronous reads and diagnostic reporting were added before the successful rerun. The [model workflow](https://github.com/GirishGowdaG/CareOPS360/actions/runs/52995157124) passed real Ollama evaluation. All 26 scenario records have evidence. Added the model card, access map, operator guide and syntax-checked Windows app launchers. No recurring task or production deployment was enabled.
