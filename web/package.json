@@ -1,0 +1,6 @@
+{
+  "name":"careops360-web",
+  "private":true,
+  "scripts":{"dev":"next dev --hostname 127.0.0.1","build":"next build --webpack","start":"next start --hostname 127.0.0.1"},
+  "dependencies":{"next":"16","react":"19","react-dom":"19"}
+}

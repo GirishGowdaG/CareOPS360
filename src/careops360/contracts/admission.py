@@ -11,12 +11,11 @@ TIMESTAMP = re.compile(
 )
 
 
-class Admission(BaseModel):
+class EventFields(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid", frozen=True, hide_input_in_errors=True)
     event_id: str = Field(pattern=r"^EV-H[0-9]{2}-[0-9]{3}-[0-9]{2}$")
     hospital_id: str = Field(pattern=r"^H(0[1-9]|10)$")
     encounter_id: str = Field(pattern=r"^ENC-[0-9]{3}$")
-    event_type: Literal["ADMIT"]
     bed_id: str = Field(pattern=r"^B[0-9]{2}$")
     source_version: int = Field(gt=0)
     occurred_at: datetime
@@ -40,3 +39,7 @@ class Admission(BaseModel):
 
     def reporting_date(self, timezone: str = "Asia/Kolkata") -> date:
         return self.occurred_at.astimezone(ZoneInfo(timezone)).date()
+
+
+class Admission(EventFields):
+    event_type: Literal["ADMIT"]

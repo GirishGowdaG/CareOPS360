@@ -1,5 +1,11 @@
 # CareOps 360 change history
 
+## 2026-12-31 | Steps 02B–10 | Completion branch in progress
+
+- Added ward transitions, reconciliation and manifest staging, PostgreSQL migrations, Kafka and Mailpit workers, a local policy adapter, FastAPI routes and a Next.js client.
+- Verified 26 Python package tests and 65 subtests, two ASGI and policy contract tests using doubles, Node demo, build, lint, strict package typing and an isolated Volume and Delta replay. See [open checks](docs/continuation.md).
+- Docker engine unavailable. No release, integration sign-off or changes to main.
+
 Dates use UTC and show when the work was recorded in Git. Earlier designs are reconstructions from the planning briefs. Original creation dates are unknown.
 
 ## 2026-12-31 | Steps 02B–10 | Cloud prototype review in progress

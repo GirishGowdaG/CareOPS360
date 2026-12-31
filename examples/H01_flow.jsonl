@@ -1,0 +1,13 @@
+{"event_id": "EV-H01-001-01", "hospital_id": "H01", "encounter_id": "ENC-001", "event_type": "ADMIT", "bed_id": "B01", "source_version": 1, "occurred_at": "2026-04-06T09:01:00+05:30"}
+{"event_id": "EV-H01-002-01", "hospital_id": "H01", "encounter_id": "ENC-002", "event_type": "ADMIT", "bed_id": "B02", "source_version": 1, "occurred_at": "2026-04-06T09:02:00+05:30"}
+{"event_id": "EV-H01-003-01", "hospital_id": "H01", "encounter_id": "ENC-003", "event_type": "ADMIT", "bed_id": "B03", "source_version": 1, "occurred_at": "2026-04-06T09:03:00+05:30"}
+{"event_id": "EV-H01-004-01", "hospital_id": "H01", "encounter_id": "ENC-004", "event_type": "ADMIT", "bed_id": "B04", "source_version": 1, "occurred_at": "2026-04-06T09:04:00+05:30"}
+{"event_id": "EV-H01-005-01", "hospital_id": "H01", "encounter_id": "ENC-005", "event_type": "ADMIT", "bed_id": "B05", "source_version": 1, "occurred_at": "2026-04-06T09:05:00+05:30"}
+{"event_id": "EV-H01-006-01", "hospital_id": "H01", "encounter_id": "ENC-006", "event_type": "ADMIT", "bed_id": "B06", "source_version": 1, "occurred_at": "2026-04-06T09:06:00+05:30"}
+{"event_id": "EV-H01-007-01", "hospital_id": "H01", "encounter_id": "ENC-007", "event_type": "ADMIT", "bed_id": "B07", "source_version": 1, "occurred_at": "2026-04-06T09:07:00+05:30"}
+{"event_id": "EV-H01-008-01", "hospital_id": "H01", "encounter_id": "ENC-008", "event_type": "ADMIT", "bed_id": "B08", "source_version": 1, "occurred_at": "2026-04-06T09:08:00+05:30"}
+{"event_id": "EV-H01-009-01", "hospital_id": "H01", "encounter_id": "ENC-009", "event_type": "ADMIT", "bed_id": "B09", "source_version": 1, "occurred_at": "2026-04-06T10:00:00+05:30"}
+{"event_id": "EV-H01-009-01", "hospital_id": "H01", "encounter_id": "ENC-009", "event_type": "ADMIT", "bed_id": "B09", "source_version": 1, "occurred_at": "2026-04-06T10:00:00+05:30"}
+{"event_id": "EV-H01-010-01", "hospital_id": "H01", "encounter_id": "ENC-010", "event_type": "ADMIT", "bed_id": "B10", "source_version": 1, "occurred_at": "2026-04-06T10:01:00+05:30"}
+{"event_id": "EV-H01-009-02", "hospital_id": "H01", "encounter_id": "ENC-009", "event_type": "DISCHARGE", "bed_id": "B09", "source_version": 2, "occurred_at": "2026-04-06T10:03:00+05:30"}
+{"event_id": "EV-H01-009-02", "hospital_id": "H01", "encounter_id": "ENC-009", "event_type": "DISCHARGE", "bed_id": "B09", "source_version": 2, "occurred_at": "2026-04-06T10:03:00+05:30"}
