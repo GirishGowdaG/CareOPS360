@@ -24,7 +24,15 @@ def freeze(path, rows):
     if not rows:
         raise ValueError("empty table")
     if not DeltaTable.is_deltatable(str(path)):
-        write_deltalake(str(path), pa.Table.from_pylist(rows))
+        table = pa.Table.from_pylist(rows)
+        for index, field in enumerate(table.schema):
+            if pa.types.is_null(field.type):
+                dtype = pa.float64() if path.name == "metrics" else pa.string()
+                table = table.set_column(index, field.name, pa.nulls(len(rows), type=dtype))
+        try:
+            write_deltalake(str(path), table)
+        except Exception as exc:
+            raise RuntimeError(f"Delta write {path.name}: {type(exc).__name__}") from exc
     if sorted(map(encode, read(path))) != sorted(map(encode, rows)):
         raise ValueError("immutable table differs")
 

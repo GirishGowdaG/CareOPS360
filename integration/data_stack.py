@@ -162,6 +162,16 @@ def exercise(db, root, port):
     path.write_bytes(b"corrupt")
     rejected(ValueError, verify, copy / manifest.name)
     assert current(lake) == active
+    from integration.predictions import exercise_forecast
+    from pipeline.publish import publish
+
+    scores = exercise_forecast(lake, active)
+    reports = publish(db, lake, active, scores)
+    assert publish(db, lake, active, scores) == reports
+    rejected(ValueError, publish, db, lake, active, scores[:-70])
+    assert db.execute(
+        "SELECT count(*) FROM co.reports WHERE release_id=%s", (active["digest"],)
+    ).fetchone() == (7,)
 
 
 def main():
