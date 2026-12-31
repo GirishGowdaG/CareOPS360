@@ -1,5 +1,9 @@
 # CareOps 360 change history
 
+## 2027-01-01 | Staff and patient navigation 02
+
+Simplified each portal to five sections. Staff can find the duty roster and attendance together under Schedule. Hospital reports use a separate selector. Patient Home prioritises the next appointment with four shortcuts. Visits and Records group related details. Checked 360 staff views, 80 patient views, 66 admin views and 16 operations and chat screens. Shared demo data and access limits remain unchanged.
+
 ## 2027-01-01 | Admin portal 02
 
 Reduced 16 primary admin tabs to five sections. Removed the duplicate overview, grouped detailed reports, moved assistant previews under Operations and collapsed bed assignments. Checked all 15 report selections, 66 admin views with both fixtures and release data, 360 staff views and 80 patient views. Expense and attendance simulations remain unchanged.

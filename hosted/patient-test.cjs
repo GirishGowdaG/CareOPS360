@@ -14,7 +14,7 @@ new Function('module','require',outputFiles[0].text)(testModule,require);
 const {Patient,demoFile,patientTabs}=testModule.exports;
 const hospitals=Array.from({length:10},(_,i)=>({site:'H'+String(i+1).padStart(2,'0')}));
 const data={day:'2026-12-31',hospitals};
-const headings=['Bill overview','Visit file','Treatment history','Upcoming','Reports &amp; documents','Prescription history','Insurance credit','Patient help desk'];
+const headings=['Next appointment','Visit file','Treatment history','Upcoming','Reports &amp; documents','Prescription history','Insurance credit','Patient help desk'];
 assert.equal(patientTabs.length,8);
 for(const {site} of hospitals){
   for(const day of [data.day,'2027-01-01','2028-02-29']){
@@ -28,6 +28,10 @@ for(const {site} of hospitals){
   }
   for(const [i,initialTab] of patientTabs.entries()){
     const html=renderToStaticMarkup(React.createElement(Patient,{data,initialTab,initialSite:site}));
+    const nav = html.split('aria-label="Patient services"')[1].split('</nav>')[0];
+    assert.equal((nav.match(/<button/g)||[]).length,5);
+    assert.equal((nav.match(/aria-pressed="true"/g)||[]).length,1);
+    if(initialTab==='Overview')assert.ok(!/Bill overview|Prescription history|Visit file/.test(html));
     assert.ok(html.includes(headings[i]),initialTab);
     assert.ok(html.includes('DEMO-'+site+'-'));
     assert.ok(!/NaN|undefined|Staff assistant|Network reports/.test(html));

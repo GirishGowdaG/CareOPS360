@@ -1,3 +1,4 @@
+import {RoleNav, patientSections} from './role-nav.jsx';
 import React, {useState, useEffect} from 'react';
 import {Admin, AdminNav, adminViews} from './admin.jsx';
 import {StaffPortal} from './staff.jsx';
@@ -10,7 +11,7 @@ const dateLabel = (day,opts={day:'numeric',month:'short'}) =>
   new Date(day+'T00:00:00Z').toLocaleDateString('en-GB',{...opts,timeZone:'UTC'});
 const sum = values => values.reduce((a,b)=>a+b,0);
 
-const views=['Overview','Patient flow','Labs','Finance','Inventory','Maintenance','ML forecast','Data quality','Patient chat','Staff chat'];
+const staffTools=['Overview','Patient flow','Labs','Inventory','Maintenance','ML forecast','Staff chat'];
 const money=n=>'₹'+num(n);
 const weekly=r=>sum(r.scores.map(s=>s.forecast));
 const peakOf=points=>points.reduce((a,b)=>a.forecast>=b.forecast?a:b);
@@ -147,12 +148,15 @@ function Dashboard({data, warning,role,logout}) {
       <h1>{site?'Hospital '+site:'Hospital network'}</h1>
       <span>Reporting date · {dateLabel(data.day,{day:'numeric',month:'long',year:'numeric'})} IST</span></div>
       <select aria-label="Hospital" value={site} onChange={e=>choose(e.target.value)}>
-      {(!chat||admin)&&<option value="">All 10 hospitals</option>}{rows.map(r=><option key={r.site} value={r.site}>Hospital {r.site}</option>)}</select>
+      <option value="">All 10 hospitals</option>{rows.map(r=><option key={r.site} value={r.site}>Hospital {r.site}</option>)}</select>
     </section>
-    {admin?<AdminNav view={view} open={open}/>:<nav aria-label="Workspaces">{views.filter(v=>!['Finance','Patient chat','Data quality'].includes(v)).map(v=><button key={v} aria-pressed={view===v}
-      onClick={()=>{if(v.endsWith('chat')&&!site)choose(rows[0].site);open(v)}}>{v}</button>)}</nav>}
+    {admin?<AdminNav view={view} open={open}/>:<label className="admin-report">Staff tools
+      <select value={view} onChange={e=>open(e.target.value)}>
+        {staffTools.map(v=><option key={v} value={v}>{v==='Overview'?'Hospital overview':v}</option>)}
+      </select>
+    </label>}
     {admin&&adminViews.includes(view)?<Admin data={data} rows={selected} view={view} choose={choose} open={open}/>:
-    chat&&!site?<p className="notice">Select a hospital above to preview this assistant.</p>:
+    chat&&!site?<p className="notice">Select a hospital above to use this assistant.</p>:
     chat?<Chat preview={admin} key={view+site+data.day} site={site} audience={view==='Patient chat'?'patient':'staff'}/>:
       view!=='Overview'?<Detail view={view} selected={selected} week={week}/>:<>
     <div className="metrics">{[
@@ -203,7 +207,7 @@ function demoFile(site,day){
     [date(0),'Follow-up consultation','General medicine','The clinician reviewed progress and issued a visit summary.']
   ];
   const docs=[
-    ['Visit summary','General medicine',date(0),'Follow-up completed. The next visit is listed under Appointments.'],
+    ['Visit summary','General medicine',date(0),'Follow-up completed. See Visits for your next appointment.'],
     ['Laboratory report','Diagnostics',date(0),'Sample received and report released. No clinical values are included in this example.'],
     ['Therapy summary','Rehabilitation',date(-8),'One supervised session completed. Attendance recorded by the rehabilitation desk.']
   ];
@@ -223,28 +227,28 @@ function Patient({data,logout,initialSite=data.hospitals[0].site,initialTab='Ove
   const [tab,open]=useState(initialTab);
   const f=demoFile(site,data.day);
   const home=tab==='Overview';
-  const section=(name,title,content)=><section className="panel">
-    <div className="line"><h2>{title}</h2>{home&&<button onClick={()=>open(name)}>View details →</button>}</div>
+  const section=(title,content)=><section className="panel">
+    <h2>{title}</h2>
     {content}
   </section>;
-  const bill=section('Bills','Bill overview',<>
+  const bill=section('Bill overview',<>
     <div className="line entry"><span>Invoice</span><b>{f.file}-B</b></div>
-    {!home&&f.charges.map(([k,v])=><div className="line entry" key={k}><span>{k}</span><b>{money(v)}</b></div>)}
+    {f.charges.map(([k,v])=><div className="line entry" key={k}><span>{k}</span><b>{money(v)}</b></div>)}
     {[['Total charges',f.gross],['Insurance credit',-f.covered],['Paid by patient',-f.paid],['Balance due',f.balance]].map(([key,v])=>
       <div className="line entry" key={key}><span>{key}</span><b>{v<0?'−':''}{money(Math.abs(v))}</b></div>)}
     <footer>Illustrative invoice · No payment is required.</footer>
   </>);
-  const flow=section('File progress','Visit file · '+fullDate(f.visit),<>
-    <ol className="journey">{f.steps.map(([name,detail,time],i)=><li key={name}>
+  const flow=section('Visit file · '+fullDate(f.visit),<>
+    <ol className="journey">{f.steps.map(([name,detail,time])=><li key={name}>
       <div className="line"><b>{name}</b><span>{time} IST</span></div>
-      {(!home||i===4)&&<p>{detail}</p>}
+      <p>{detail}</p>
     </li>)}</ol>
-    {!home&&<button onClick={()=>open('Bills')}>Review remaining balance →</button>}
+    <button onClick={()=>open('Bills')}>Review remaining balance →</button>
   </>);
-  const reports=section('Reports','Reports & documents',f.docs.map(([title,dept,date,body],i)=>
+  const reports=section('Reports & documents',f.docs.map(([title,dept,date,body],i)=>
     <details key={title}><summary>{title}<span>{fullDate(date)}</span></summary>
       <p>{dept} · {f.file}-D{i+1}</p><p>{body}</p></details>));
-  const rx=section('Prescriptions','Prescription history',<>
+  const rx=section('Prescription history',<>
     {[[f.visit,'Sample medicine A','Collected','General medicine'],[f.visits[0][0],'Sample medicine B','Archived','General medicine']].map(([date,name,status,dept],i)=>
       <details key={name}><summary>{name}<span>{status}</span></summary>
       <p>{f.file}-RX{i+1} · {dept}</p><p>Issued {fullDate(date)} · {site} pharmacy</p></details>)}
@@ -256,23 +260,29 @@ function Patient({data,logout,initialSite=data.hospitals[0].site,initialTab='Ove
     <span>{f.file} · As of {fullDate(data.day)}</span></div>
     <select aria-label="Hospital" value={site} onChange={e=>choose(e.target.value)}>{data.hospitals.map(r=><option key={r.site} value={r.site}>Hospital {r.site}</option>)}</select></section>
     <p className="notice">Shared demo account · Each hospital shows a fictional patient file. No real records or appointments.</p>
-    <nav aria-label="Patient services">{patientTabs.map(t=><button key={t} aria-pressed={tab===t} onClick={()=>open(t)}>{t}</button>)}</nav>
+    <RoleNav label="Patient services" sections={patientSections} tab={tab} open={open}/>
     <div key={site+tab+data.day}>
-    {home&&<><div className="quick">{[
-      ['Appointments','Next visit',dateLabel(f.appointment),f.time+' IST'],
-      ['File progress','File status','Billing','4 of 5 stages complete'],
-      ['Reports','Documents',f.docs.length,'Ready to view'],
-      ['Bills','Balance due',money(f.balance),'After insurance']
-    ].map(([target,label,value,sub])=><button key={target} onClick={()=>open(target)}><small>{label} ↗</small><strong>{value}</strong><span>{sub}</span></button>)}</div>
-    <div className="caregrid"><div>{flow}{rx}</div><div>{bill}{reports}</div></div></>}
+    {home&&<>
+      <section className="next-visit line">
+        <div><small>Next appointment</small><h2>{fullDate(f.appointment)} at {f.time} IST</h2>
+          <span>General medicine / {f.room} / Hospital {site}</span></div>
+        <button onClick={()=>open('Appointments')}>View visits</button>
+      </section>
+      <div className="quick">{[
+        ['File progress','File status','Billing','4 of 5 stages complete'],
+        ['Reports','Reports',f.docs.length,'Ready to view'],
+        ['Prescriptions','Prescriptions','Collected','View history'],
+        ['Bills','Balance due',money(f.balance),'After insurance']
+      ].map(([target,label,value,sub])=><button key={target} onClick={()=>open(target)}><small>{label} ↗</small><strong>{value}</strong><span>{sub}</span></button>)}</div>
+    </>}
     {tab==='File progress'&&flow}
     {tab==='Bills'&&bill}
     {tab==='Reports'&&reports}
     {tab==='Prescriptions'&&rx}
-    {tab==='Treatment history'&&section(tab,'Treatment history',f.visits.slice().reverse().map(([date,name,dept,body])=>
+    {tab==='Treatment history'&&section('Treatment history',f.visits.slice().reverse().map(([date,name,dept,body])=>
       <div className="entry" key={date}><div className="line"><b>{name}</b><span>{fullDate(date)}</span></div>
       <small>{dept}</small><p>{body}</p></div>))}
-    {tab==='Appointments'&&section(tab,'Appointments',<>
+    {tab==='Appointments'&&section('Appointments',<>
       <div className="notice"><small>Upcoming · General medicine</small><h2>{fullDate(f.appointment)} · {f.time} IST</h2>
       Hospital {site} · {f.room} · Follow-up</div>
       {f.visits.slice().reverse().map(([date,name])=><div className="line entry" key={date}><b>{name}</b><span>Completed · {fullDate(date)}</span></div>)}
@@ -318,7 +328,7 @@ function App(){
     <div className="brand"><b>+</b>CareOps <strong>360</strong></div>
     <h1>Sign in</h1><p>Choose a demo account for the ten-hospital network.</p>
     <nav>{['admin','staff','patient'].map(r=><button disabled={busy} key={r} aria-pressed={role===r} onClick={()=>{choose(r);note('')}}>{r==='admin'?'Admin':r==='staff'?'Hospital staff':'Patient'}</button>)}</nav>
-    <p>{{admin:'Hospital performance, staffing, capacity, finances and operational alerts',staff:'Duty shifts, attendance, assigned patients, tasks and hospital operations',patient:'Patient services and help desk'}[role]}</p>
+    <p>{{admin:'Hospital performance, staffing, capacity, finances and operational alerts',staff:'Duty shifts, attendance, assigned patients, tasks and hospital operations',patient:'Visits, records, prescriptions, bills and help'}[role]}</p>
     <form onSubmit={login} key={role}><input type="hidden" name="username" autoComplete="username" value={role}/>
     <label htmlFor="pw">Demo password</label>
     <input id="pw" type="password" name="password" autoComplete="current-password" required maxLength={128}/>

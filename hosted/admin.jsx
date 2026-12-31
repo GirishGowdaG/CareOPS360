@@ -16,7 +16,7 @@ export function AdminNav({view,open}) {
   const active = Object.keys(sections).find(name => Object.hasOwn(sections[name],view));
   const reports = sections[active];
   return <>
-    <nav className="admin-nav" aria-label="Administration">
+    <nav className="role-nav" aria-label="Administration">
       {Object.entries(sections).map(([name,group]) =>
         <button key={name} aria-pressed={name===active} onClick={()=>open(Object.keys(group)[0])}>{name}</button>)}
     </nav>

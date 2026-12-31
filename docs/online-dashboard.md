@@ -38,18 +38,17 @@ There is no expense ledger in this release. The [admin view](../hosted/admin.jsx
 
 Sign in as **Hospital staff**. In **My duty**, select H01 through H10, then choose a shift and one of its two fictional ward coordinators. The reporting date sets the day for the whole exercise. Times use IST.
 
-| View | What to try |
+| Section | What to try |
 |---|---|
-| My duty | Clock in and review your next duty, open work, free beds and lab delays. |
-| Duty roster | Check the next seven days, rest days, total scheduled hours and your shift partner. |
-| Attendance | Compare seven past days of sample hours and late arrivals with the selected shift. Clock actions use scheduled times. |
-| Assigned patients | Review case codes and beds. Mark a case task done or undo it. The daily list updates too. |
-| Daily tasks | Filter open and completed items. Tasks include a briefing, case paperwork, stock or lab review and the ward summary. |
-| Handover | Review outstanding work, confirm handover and clock out. You can reopen the checklist before clocking out. |
+| My duty | Clock in, see the next shift and review the next three open tasks. |
+| Patients | Review assigned cases and mark paperwork done or undo it. |
+| Tasks | Filter open and completed tasks. Case changes appear in Patients too. |
+| Schedule | Check the duty roster or select Attendance for the previous seven days. |
+| Handover | Confirm outstanding work before clocking out. Reopen the list if needed before clock-out. |
 
 To see an incoming handover, confirm a morning handover and switch to the evening shift at the same site, keeping coordinator A or B selected. The **Handover** view shows the previous coordinator's open items separately from the new list. The same applies from evening to night. No messages are sent. The exercise ends after the night shift.
 
-**Hospital operations** opens reports and seven-day forecasts. **Staff chat** opens the existing assistant. Select **My duty** to return. The shared staff login has no access to finance or the patient portal.
+Open **Reports** and choose a report or seven-day forecast from **Staff tools**. **Ask staff assistant** opens chat for the selected hospital. Select **My duty** to return. The shared staff login has no access to finance or the patient portal.
 
 The [schedule and assignment model](../hosted/duty.js) rotates four teams through pairs of morning, evening, night and rest days. Shifts start at 06:00, 14:00 and 22:00. A (+1) indicates the next calendar day. The simulation splits each hospital's closing census across two coordinators on each shift. These illustrative cases are independent of the patient portal. No employee records, individual patients or actual time sheets are loaded.
 
@@ -57,7 +56,7 @@ Detailed checklists are kept in browser memory for the current login, separately
 
 ## Patient portal
 
-Select Patient and a hospital to open **My care**. The four overview cards link to the next visit, file progress, available documents and bill balance. Treatment history lists completed visits. Expand a report or prescription to see its date, reference and status. Help desk opens the existing administrative chatbot.
+Sign in as **Patient** and select a hospital. **Home** shows the next appointment and four shortcuts. **Visits** groups appointments and file progress. **Records** groups reports, prescriptions and treatment history. Expand a report or prescription to see the details. **Bills** shows itemised charges, insurance credit and the remaining balance. **Help** opens the patient assistant.
 
 Every file is a fictional browser-generated example based on the hospital code and reporting day. The four-week scenario resets on a new episode. No real treatment, prescriptions, bookings or charges are stored. The patient API returns the release date and hospital codes only. There is no patient identity matching. Never load real records into this shared account.
 
@@ -112,7 +111,7 @@ python -m deployment.online --setup
 python -m deployment.online hosted/build/app.js
 ~~~
 
-After verifying the deployment, upgrade the previous network task to network-online-v7 once. The installer keeps the old worker for rollback and copies the compiled UI into the private worker directory. A Git push alone does not change this directory.
+After verifying the deployment, upgrade the previous network task to network-online-v8 once. The installer keeps the old worker for rollback and copies the compiled UI into the private worker directory. A Git push alone does not change this directory.
 
 ~~~powershell
 .\scripts\upgrade-online.ps1 -Bundle hosted/build/app.js -Install

@@ -60,17 +60,13 @@ button:disabled{opacity:.65}
 .login form input{width:100%}
 .reply{white-space:pre-line}
 .chat input{width:100%}
-.patient .quick,.caregrid{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.patient .quick{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
 .patient .quick button{display:grid;text-align:left;padding:18px;border-radius:16px;gap:2px}
 .patient .quick strong{font-size:28px;letter-spacing:-1px}
-.patient .quick button:first-child{background:#075e59;color:white}
-.patient .quick button:first-child :is(small,span){color:#d4f4ef}
 .patient .quick button:hover{box-shadow:0 3px 12px #003c381a;border-color:#18796f}
-.caregrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .patient .panel{overflow-wrap:anywhere}
 .patient .entry,.patient details{padding:14px 0;border-bottom:1px solid #e2edea}
 .patient .entry p,.journey p{margin:6px 0;font-size:14px;color:#526d6b}
-.patient .panel .line button{color:#07685d;font-size:13px;border:none;padding:4px}
 .patient summary{cursor:pointer;font-weight:600}
 .patient summary span{float:right;font-weight:400}
 .journey{list-style:none;padding:0 0 0 10px;margin:22px 0 0}
@@ -78,7 +74,7 @@ button:disabled{opacity:.65}
 .journey li:last-child{border-color:transparent;padding-bottom:4px}
 .journey li:before{content:"✓";position:absolute;left:-11px;top:0;width:20px;line-height:20px;text-align:center;color:white;background:#08766d;border-radius:50%;font-size:12px}
 .journey li:last-child:before{content:"•";background:#f8dfaa;color:#734600}
-@media(max-width:800px){.patient .quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.caregrid{display:block}.patient .quick button{padding:12px}.patient .quick strong{font-size:22px}.patient summary span{display:block;float:none}}
+@media(max-width:800px){.patient .quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.patient .quick button{padding:12px}.patient .quick strong{font-size:22px}.patient summary span{display:block;float:none}}
 
 /* Staff duty portal */
 .duty button:disabled,.duty input:disabled{cursor:default}
@@ -140,12 +136,23 @@ button:disabled{opacity:.65}
 .admin .scroll{max-height:62vh}
 .admin .panel td button{padding:5px}
 @media(max-width:600px){.admin .duty-stats strong{font-size:18px}.admin-strip{gap:8px;padding:12px}}
-.admin-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;border:1px solid #cfe2dd;background:#e7f1ee;border-radius:13px;padding:5px}
-.admin-nav button{background:transparent;border:0;font-weight:600;padding:10px 4px;color:#385c57}
-.admin-nav button:hover{background:#fff}
-.admin-nav button[aria-pressed=true]{background:#075e59;color:white}
+.role-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;border:1px solid #cfe2dd;background:#e7f1ee;border-radius:13px;padding:5px}
+.role-nav button{background:transparent;border:0;font-weight:600;padding:10px 4px;color:#385c57}
+.role-nav button:hover{background:#fff}
+.role-nav button[aria-pressed=true]{background:#075e59;color:white}
 .admin-report{display:flex;align-items:center;gap:12px;color:#526d6b;font-size:14px;margin:12px 0 16px}
 .admin-report select{min-width:0;color:#113737;font-weight:600}
 .admin-cases{margin-top:16px}
 .admin-cases summary{cursor:pointer;color:#07685d;font-weight:600;padding:10px 0}
-@media(max-width:590px){.admin-nav{grid-template-columns:repeat(6,1fr)}.admin-nav button{grid-column:span 2;font-size:13px}.admin-nav button:nth-last-child(-n+2){grid-column:span 3}}
+@media(max-width:590px){.role-nav{grid-template-columns:repeat(6,1fr)}.role-nav button{grid-column:span 2;font-size:13px}.role-nav button:nth-last-child(-n+2){grid-column:span 3}}
+.role-details{display:flex;gap:12px;flex-wrap:wrap;margin:-4px 0 16px}
+.role-details button{border:none;background:none;border-radius:0;padding:6px 3px;color:#526d6b;font-size:14px}
+.role-details button[aria-pressed=true]{border-bottom:3px solid #08766d;color:#075e59;font-weight:700}
+.next-visit{background:#075e59;color:white;border-radius:16px;padding:20px 24px;margin:16px 0}
+.next-visit :is(small,span){color:#d4f4ef}
+.next-visit h2{margin:5px 0;font-size:clamp(20px,3vw,27px)}
+.next-visit button{color:#075e59;font-weight:600}
+.patient .quick button{overflow-wrap:anywhere}
+.patient .quick small{letter-spacing:.6px}
+.patient .quick strong{font-size:clamp(18px,2vw,24px)}
+@media(max-width:600px){.next-visit{padding:16px}.role-details{gap:6px}.patient .quick small{font-size:11px}}

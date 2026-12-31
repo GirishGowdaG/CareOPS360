@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
-import {dutyTabs, plan, shifts, transition, waiting} from './duty.js';
+import {RoleNav, staffSections} from './role-nav.jsx';
+import {plan, shifts, transition, waiting} from './duty.js';
 
 const date = (day, full = false) => new Date(day + 'T00:00:00Z').toLocaleDateString('en-GB', {
   weekday: 'short', day: 'numeric', month: 'short', ...(full ? {year: 'numeric'} : {}), timeZone: 'UTC'
@@ -162,8 +163,8 @@ export function StaffPortal({data, site, choose, duty, setDuty, logout, onOperat
   return <main className="duty">
     <header>
       <div className="brand"><b>✚</b> CareOps <strong>360</strong></div>
-      <button onClick={() => onOperations('Overview')}>Hospital operations</button>
-      <button onClick={() => onOperations('Staff chat')}>Staff chat</button>
+      <button onClick={() => onOperations('Overview')}>Reports</button>
+      <button onClick={() => onOperations('Staff chat')}>Ask staff assistant</button>
       <button onClick={logout}>Sign out</button>
     </header>
     {warning && <p role="alert">{warning}</p>}
@@ -182,8 +183,7 @@ export function StaffPortal({data, site, choose, duty, setDuty, logout, onOperat
         </select></label>
       </div>
     </div>
-    <nav aria-label="Staff views">{dutyTabs.map(t => <button key={t} aria-pressed={tab === t}
-      onClick={() => open(t)}>{t}</button>)}</nav>
+    <RoleNav label="Staff views" sections={staffSections} tab={tab} open={open}/>
     <div className="duty-strip">
       <div className="duty-person"><div className="duty-icon">{staff.name[0]}</div>
         <div><b>{staff.name} · {staff.id}</b><span>Ward coordinator {member ? 'B' : 'A'}</span></div>
@@ -204,15 +204,7 @@ export function StaffPortal({data, site, choose, duty, setDuty, logout, onOperat
       </div>
       <div className="duty-columns">
         <Checklist key={key} {...props} tasks={tasks} compact/>
-        <div>
-          <Handover {...props} compact/>
-          <section className="panel">
-            <div className="line"><h2>Hospital {site}</h2>
-              <button className="duty-link" onClick={() => onOperations('ML forecast')}>Forecast →</button></div>
-            <div className="duty-row line"><b>Free beds</b><span>{row.free} of {row.free + row.occupied}</span></div>
-            <div className="duty-row line"><b>Tests over 4 hours</b><span>{row.over_four} of {row.tests}</span></div>
-          </section>
-        </div>
+        <Handover {...props} compact/>
       </div>
     </>}
     {tab === 'Duty roster' && <Roster model={model}/>}

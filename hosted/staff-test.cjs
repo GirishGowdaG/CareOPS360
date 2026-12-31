@@ -68,6 +68,10 @@ for(const row of hospitals){
       for(const [i,tab] of dutyTabs.entries()){
         const duty = {...newDuty(),shift,member,tab,records:{[m.key]:checked}};
         const html = renderToStaticMarkup(React.createElement(StaffPortal,{data,site:row.site,duty}));
+        const nav = html.split('aria-label="Staff views"')[1].split('</nav>')[0];
+        assert.equal((nav.match(/<button/g)||[]).length,5);
+        assert.equal((nav.match(/aria-pressed="true"/g)||[]).length,1);
+        if(tab==='My duty')assert.ok(!/Tests over 4 hours|Free beds/.test(html));
         assert.ok(html.includes(headings[i]) && html.includes(m.staff.id) && html.includes('On duty'),tab);
         assert.ok(!/NaN|undefined|Invalid Date|Finance|Patient chat|Data quality/.test(html));
         if(tab==='Assigned patients') assert.ok(html.includes('Undo '+id));
