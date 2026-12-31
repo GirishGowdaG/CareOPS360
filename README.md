@@ -8,14 +8,16 @@ Open **careops360-network** in Databricks Apps and sign in with the workspace ow
 
 ## Daily operations
 
-At 01:00 IST, the Windows task processes the previous day for H01 through H10. It checks five simulated feeds per hospital, uploads one verified bundle to a Databricks Volume and starts a Lakeflow job. A shared Random Forest uses a year of daily counts to predict admissions for the next seven days.
+At 00:30 IST the [Lakeflow job](databricks/07_lakehouse.py) processes the previous day for H01 through H10. It generates synthetic inputs if needed and validates 365 days in Delta. Seven fact and seven dimension views support analysis. MLflow tracks the shared Random Forest, weekly baseline comparison and demand drift. Unity Catalog stores model versions.
+
+At 01:00 IST Windows verifies five simulated feeds per hospital and reuses a matching successful cloud run or requests catch-up. See the [current architecture, diagram comparison and recovery guide](docs/lakehouse.md).
 
 The job writes 70 predictions to Delta. The AI/BI dashboard reads the latest reporting date. PostgreSQL receives seven report sections for each hospital. Repeating the same day checks the saved results without duplicating them.
 
 | Task | Start here |
 |---|---|
 | Run or troubleshoot the daily workflow | [Windows deployment](docs/desktop-deployment.md) |
-| Inspect the transfer and forecasting code | [Worker](deployment/network.py), [Lakeflow notebook](databricks/06_network.py), [model](pipeline/network_model.py) |
+| Inspect the transfer and forecasting code | [Worker](deployment/network.py), [Lakeflow notebook](databricks/07_lakehouse.py), [model](pipeline/network_model.py) |
 | Review the published dashboard queries | [AI/BI definition](deployment/network_dashboard.py) |
 | Run the connected services and H01 demo | [Operator guide](docs/operations.md) |
 | Review the data model and architecture | [Tables and relationships](docs/model/README.md), [architecture diagram](docs/CareOps360_HLD_v0.2.1.png) |

@@ -5,6 +5,7 @@ import json
 import sys
 import time
 from datetime import date, datetime, timedelta
+from itertools import islice
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo
 
@@ -36,17 +37,23 @@ def landing(cfg):
     return f"/Volumes/workspace/{cfg['schema']}/landing/network/v1/"
 
 
-def configure(w, cfg):
+def package_core():
     buf = io.BytesIO()
     with ZipFile(buf, "w") as package:
         for folder, files in [
-            ("pipeline", "__init__ release warehouse extract network network_model"),
+            ("pipeline", "__init__ release warehouse extract network network_model lake"),
             ("src/careops360", "__init__ batch ward contracts/__init__ contracts/admission"),
         ]:
             for stem in files.split():
                 path = f"{folder}/{stem}.py"
                 package.writestr(ZipInfo(path.removeprefix("src/")), Path(path).read_bytes())
-    core = buf.getvalue()
+    return buf.getvalue()
+
+
+def configure(w, cfg):
+    if cfg.get("lake_active"):
+        raise RuntimeError("Use deployment.lakeflow for the managed network job")
+    core = package_core()
     put(w, landing(cfg) + sha(core) + ".zip", core)
     notebook = Path("databricks/06_network.py").read_bytes()
     path = "/Users/" + w.current_user.me().user_name + "/CareOps360_network_" + sha(notebook)[:12]
@@ -94,6 +101,33 @@ def reports(day, m, scores):
     }
 
 
+def cloud_result(w, cfg, day, digest):
+    # Reuse the cloud release after a scheduled run, even when Windows was offline.
+    if cfg.get("lake_active"):
+        for run in islice(w.jobs.list_runs(job_id=cfg["network_job"], expand_tasks=True), 8):
+            if run.state.result_state != jobs.RunResultState.SUCCESS:
+                continue
+            task = run.tasks[0]
+            if task.notebook_task.notebook_path != cfg["network_notebook"]:
+                continue
+            result = json.loads(w.jobs.get_run_output(task.run_id).notebook_output.result)
+            if result["digest"] == digest:
+                return result
+    run = w.jobs.run_now(
+        job_id=cfg["network_job"],
+        notebook_params={"business_day": str(day), "manifest_hash": digest},
+    ).response.run_id
+    print("Lakeflow submitted", flush=True)
+    for _ in range(170):
+        info = w.jobs.get_run(run)
+        if info.state.result_state:
+            break
+        time.sleep(10)
+    if info.state.result_state != jobs.RunResultState.SUCCESS:
+        raise RuntimeError("Check the network_import task in Lakeflow")
+    return json.loads(w.jobs.get_run_output(info.tasks[-1].run_id).notebook_output.result)
+
+
 def transfer(w, cfg, day):
     data = {s: generate(s, day) for s in SITES}
     local = calculate(data, day)
@@ -101,20 +135,7 @@ def transfer(w, cfg, day):
     digest = sha(payload)
     put(w, landing(cfg) + str(day) + ".json", payload)
     print("Verified network inputs", day, flush=True)
-    run = w.jobs.run_now(
-        job_id=cfg["network_job"],
-        notebook_params={"business_day": str(day), "manifest_hash": digest},
-    ).response.run_id
-    print("Lakeflow submitted", flush=True)
-    for _ in range(145):
-        info = w.jobs.get_run(run)
-        if info.state.result_state:
-            break
-        time.sleep(10)
-    if info.state.result_state != jobs.RunResultState.SUCCESS:
-        raise RuntimeError("Check the network_import task in Lakeflow")
-    output = json.loads(w.jobs.get_run_output(info.tasks[-1].run_id).notebook_output.result)
-
+    output = cloud_result(w, cfg, day, digest)
     if output["digest"] != digest or output["metrics"] != local:
         raise ValueError("network controls failed")
     scores = output["scores"]

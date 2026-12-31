@@ -98,7 +98,7 @@ def generate(site, day):
     }
 
 
-def calculate(data, day):
+def calculate(data, day, *, collect=None):
     if set(data) != set(SITES):
         raise ValueError("incomplete network")
     result = {}
@@ -116,7 +116,8 @@ def calculate(data, day):
         n = len(groups["postgres"])
         settings = {
             "departments": [
-                {"site": site, "id": "D01", "name": "Operations", "start": "2020-01-01"}
+                {"site": site, "id": "D01", "name": "Operations", "start": "2020-01-01"},
+                {"site": site, "id": "D01", "name": "Hospital operations", "start": "2026-07-01"},
             ],
             "assignments": {f"ENC-{i:03}": f"P{i}" for i in range(1, n + 1)},
             "openings": [{"item": "X", "location": "A", "qty": 2}],
@@ -125,6 +126,8 @@ def calculate(data, day):
         stays = tables["fact_encounters"]
         if len(stays) != n or any(x["day"] != str(day) for x in stays):
             raise ValueError("admission reconciliation")
+        if collect is not None:
+            collect[site] = tables
         result[site] = {**tables["metrics"][0], "admissions": n, "source_rows": len(refs)}
     return result
 

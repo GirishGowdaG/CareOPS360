@@ -111,7 +111,7 @@ python -m deployment.online --setup
 python -m deployment.online hosted/build/app.js
 ~~~
 
-After verifying the deployment, upgrade the previous network task to network-online-v8 once. The installer keeps the old worker for rollback and copies the compiled UI into the private worker directory. A Git push alone does not change this directory.
+After verifying the deployment, upgrade the previous network task to network-online-v9 once. The installer keeps the old worker for rollback and copies the compiled UI into the private worker directory. A Git push alone does not change this directory.
 
 ~~~powershell
 .\scripts\upgrade-online.ps1 -Bundle hosted/build/app.js -Install

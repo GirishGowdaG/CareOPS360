@@ -64,18 +64,33 @@ def definition(ns):
     ]
     days = [(f"d{i}", f"Day +{i}") for i in range(1, 8)]
     cols += [f"CAST(max(IF(horizon={i},forecast,NULL)) AS STRING) AS d{i}" for i in range(1, 8)]
+    monitor = [
+        ("n", "Matched forecasts"),
+        ("mae", "Model MAE"),
+        ("baseline_mae", "Weekly MAE"),
+        ("drift_pct", "Demand change %"),
+        ("status", "Review"),
+    ]
+    cols.extend(f"CAST(max(m.{key}) AS STRING) AS {key}" for key, _ in monitor)
     query = f"""WITH latest AS (SELECT max(cutoff) AS dt FROM {ns}.network_daily)
-        SELECT site, cast(cutoff AS STRING) AS as_of, {", ".join(cols)},
+        SELECT p.site, cast(p.cutoff AS STRING) AS as_of, {", ".join(cols)},
+        round(10*get_json_object(body,'$.occupancy')::double) AS beds_used,
+        100*get_json_object(body,'$.collection')::double AS collection_pct,
+        IF(max(m.status) LIKE 'Review%',1,0) AS needs_review,
         get_json_object(body,'$.admissions')::int AS actual,
         sum(forecast) AS week_total
-        FROM {ns}.network_daily JOIN latest ON cutoff=dt
-        GROUP BY site,cutoff,body ORDER BY site"""
+        FROM {ns}.network_daily p JOIN latest ON p.cutoff=dt
+        JOIN {ns}.forecast_monitor m ON p.site=m.site AND p.cutoff=m.cutoff
+        GROUP BY p.site,p.cutoff,body ORDER BY p.site"""
     layout = []
     for i, (expression, title) in enumerate(
         [
             ("COUNT(\x60site\x60)", "Hospitals"),
             ("SUM(\x60actual\x60)", "Daily admissions"),
             ("ROUND(SUM(\x60week_total\x60),0)", "Next 7 days · admissions"),
+            ("SUM(`beds_used`)", "Occupied beds"),
+            ("ROUND(AVG(`collection_pct`),1)", "Mean collection %"),
+            ("SUM(`needs_review`)", "Sites flagged by monitoring"),
         ]
     ):
         widget = {
@@ -97,18 +112,29 @@ def definition(ns):
                 "encodings": {"value": {"fieldName": "value", "displayName": title}},
             },
         }
-        layout.append({"widget": widget, "position": {"x": i * 2, "y": 0, "width": 2, "height": 3}})
+        layout.append(
+            {
+                "widget": widget,
+                "position": {"x": (i % 3) * 2, "y": (i // 3) * 3, "width": 2, "height": 3},
+            }
+        )
     base = [("site", "Hospital"), ("as_of", "As of (IST)")]
     layout.extend(
         [
             table_widget(
-                "forecast", "Expected admissions · days after the reporting date", base + days, 3
+                "forecast", "Expected admissions · days after the reporting date", base + days, 6
             ),
             table_widget(
                 "operations",
                 "Daily hospital performance",
                 base + [(k, t) for k, t, _ in measures],
-                11,
+                14,
+            ),
+            table_widget(
+                "monitor",
+                "Forecast accuracy and demand change",
+                base + monitor,
+                22,
             ),
         ]
     )
@@ -148,8 +174,8 @@ def main():
     )
     key = cfg["dashboard"]
     old = w.lakeview.get(key)
-    if not (HOME / "before-network.bin").exists():
-        store("before-network.bin", old.as_dict())
+    if not (HOME / "before-monitor.bin").exists():
+        store("before-monitor.bin", old.as_dict())
     draft = Dashboard(
         display_name="CareOps360 - Daily operations and forecasts",
         serialized_dashboard=json.dumps(doc),
@@ -159,7 +185,7 @@ def main():
     w.lakeview.update(dashboard_id=key, dashboard=draft)
     w.lakeview.publish(dashboard_id=key, warehouse_id=cfg["warehouse"], embed_credentials=False)
     saved = w.lakeview.get(key)
-    assert len(json.loads(saved.serialized_dashboard)["pages"][0]["layout"]) == 5
+    assert len(json.loads(saved.serialized_dashboard)["pages"][0]["layout"]) == 9
     print("Published", saved.display_name)
 
 

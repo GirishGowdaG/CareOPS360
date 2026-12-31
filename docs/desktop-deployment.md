@@ -1,25 +1,30 @@
 # Windows daily operations
 
-The installed task also publishes the [private React and FastAPI dashboard](online-dashboard.md) from network-online-v8 after the network release. The original network-v1 instructions below describe the preceding installation.
+The installed task also publishes the [private React and FastAPI dashboard](online-dashboard.md) from network-online-v9 after the network release. The original network-v1 instructions below describe the preceding installation.
 
 ## Active ten-hospital workflow
 
 The existing **CareOps360-H01-Local** task now covers H01 through H10. It runs at 01:00 IST under the signed-in Windows account. Keep the computer awake and online with Docker Desktop available. Windows can start a missed run later. Each invocation processes up to three outstanding dates in order. Failures retry twice at 20-minute intervals. Free Edition compute limits and an expired login can delay processing.
 
-1. For each completed IST day the worker generates five synthetic feeds per site, reconciles them independently and sends a single verified JSON bundle to the project Volume. The historical H01 Kafka example remains available separately. No hospital systems are connected.
-2. **CareOps360 network daily** runs on demand from that task. It checks the bundle and code hashes. A 32-tree Random Forest learns from 365 days per hospital, using saved admissions when available and deterministic synthetic counts for missing history. Each training example uses counts available at its forecast origin. The weekly baseline uses the same weekday one week earlier.
+1. At 00:30 IST **CareOps360 network daily** processes completed days in the cloud. The [lakehouse guide](lakehouse.md) describes the star schema, training, monitoring and promotion checks. This job uses generated hospital feeds and runs independently of the local Kafka demo.
+2. At 01:00 IST Windows independently verifies the completed day's synthetic feeds, checks the Volume bundle and reads a matching release from recent successful job outputs. It submits a date-specific catch-up job only if no matching output is found.
 3. The job verifies all 70 hospital and date combinations before a single Delta merge into `network_daily`. Each row carries the site metrics, so filter to horizon 1 when adding up actual admissions. On replay the job reads back the saved predictions. The worker verifies the results and commits seven report sections per hospital in one PostgreSQL transaction before advancing its own checkpoint.
 4. Open **CareOps360 - Daily operations and forecasts** in Databricks Dashboards. The query selects the latest cutoff. Refresh an open tab to see new results. Days +1 through +7 follow the date shown in each row. The weekly card rounds the sum of all 70 predictions. Values are synthetic learning examples and have no clinical use.
 
-On 31 December 2026 the first run and a replay verified the 30 December release. Chrome showed 10 hospitals, 191 admissions and 1,304 predicted admissions for 31 December through 6 January. PostgreSQL returned 70 reports after replay. A manual same-day task start returned 0. The first automatic trigger was still pending.
+On 31 December 2026 the first run and a replay verified the 30 December release. Chrome showed 10 hospitals, 191 admissions and 1,304 predicted admissions for 31 December through 6 January. PostgreSQL returned 70 reports after replay. A manual same-day task start returned 0. The first Windows automatic trigger completed successfully on 1 January. The new 00:30 job was verified by an automatic-mode replay.
 
-### Upgrade and recovery
+### Original bootstrap only
+
+For an existing upgraded deployment, use the [lakehouse runbook](lakehouse.md). The commands below refer to a new workspace after H01 setup.
 
 After the original setup below, use the project Python runtime in the repository root with the repository and src on PYTHONPATH.
 
 ~~~powershell
 python -m deployment.network --setup
 python -m deployment.network
+python -m deployment.lakeflow --trial
+# Wait for successful validation before the following commands.
+python -m deployment.lakeflow --promote
 python -m deployment.network_dashboard
 .\scripts\upgrade-network.ps1 -Install
 Get-ScheduledTaskInfo -TaskName CareOps360-H01-Local

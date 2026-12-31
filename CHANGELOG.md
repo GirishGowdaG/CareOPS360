@@ -1,5 +1,11 @@
 # CareOps 360 change history
 
+## 2027-01-01 | Lakehouse 01
+
+Promoted the ten-site medallion notebook after a saved validation run. The initial temporary submission used an incompatible Pydantic environment and stopped before ingestion. A saved validation job completed the full 365-day backfill. Verified 3,650 site-days, 68,039 admissions, 14 populated reporting views, no missing department joins, 70 unique predictions and model version 1. The automatic-mode replay returned the same output and model version. Published nine AI/BI widgets and configured 00:30 IST scheduling and failure notification to the workspace owner. Windows worker v9 verified reuse and passed a same-day restart. Local tests passed 48 checks and 65 subtests.
+
+See [the architecture and evidence](docs/lakehouse.md) for differences from the proposed diagrams. The next timed cloud run, failure email delivery and longer-term model performance still need observation.
+
 ## 2027-01-01 | Staff and patient navigation 02
 
 Simplified each portal to five sections. Staff can find the duty roster and attendance together under Schedule. Hospital reports use a separate selector. Patient Home prioritises the next appointment with four shortcuts. Visits and Records group related details. Checked 360 staff views, 80 patient views, 66 admin views and 16 operations and chat screens. Shared demo data and access limits remain unchanged.
