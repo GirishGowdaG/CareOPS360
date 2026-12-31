@@ -1,0 +1,20 @@
+erDiagram
+    HOSPITAL ||--o{ PATIENT : registers
+    PATIENT ||--o{ ENCOUNTER : has
+    DEPARTMENT_VERSION ||--o{ ENCOUNTER : classifies
+    DOCTOR ||--o{ ENCOUNTER : attends
+    ENCOUNTER ||--|{ STAY_EVENT : reconstructs
+    STAY_EVENT ||--|{ DELIVERY : replayed
+    HOSPITAL ||--o{ BED_CENSUS : monitors
+    HOSPITAL ||--o{ LAB_TEST : orders
+    HOSPITAL ||--o{ INVOICE_LINE : bills
+    PAYMENT ||--o{ ALLOCATION : funds
+    INVOICE ||--|{ INVOICE_LINE : contains
+    INVOICE ||--o{ ALLOCATION : receives
+    INSURER ||--o{ CLAIM : decides
+    ITEM ||--o{ MOVEMENT : changes
+    MOVEMENT }o--|| BUSINESS_DATE : occurs
+    HOSPITAL ||--o{ POLICY_CHUNK : scopes
+    HOSPITAL ||--o{ ALERT : opens
+    RELEASE ||--o{ SOURCE_BOUND : commits
+    RELEASE ||--o{ FORECAST : supplies

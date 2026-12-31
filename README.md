@@ -1,10 +1,14 @@
 # CareOps 360
 
+**26 synthetic acceptance scenarios have recorded passing evidence.** The [connected workflow](https://github.com/GirishGowdaG/CareOPS360/actions/runs/53002038784) and [local model evaluation](https://github.com/GirishGowdaG/CareOPS360/actions/runs/52995157124) passed. These are controlled learning exercises. See the [logical data model](docs/model/README.md) for scope and limitations.
+
 ## Completion branch • 31 December 2026
 
-Start with the [execution record and runbook](docs/continuation.md) and the [acceptance tracker](docs/acceptance.csv). GitHub Actions verified Kafka replay, PostgreSQL, all 12 HTTP routes, two Mailpit messages and scoped pgvector queries. Reports use synthetic fixtures and the vector test uses fixed embeddings. The Databricks lab ran separately. Full warehouse integration and local model verification remain open.
+CareOps 360 is a synthetic hospital operations project. The H01 example takes admission messages through Kafka and PostgreSQL into a live Next.js bed display. The daily workflow reconciles five inputs, checks controls and publishes a Delta release. A shared random forest predicts seven days for ten fictional hospitals. Local Ollama searches an approved guide with pgvector.
 
-A learning project for hospital operations and revenue reporting across ten fictional hospitals in India. The first example starts at hospital H01 with synthetic data. The four planned capabilities are live bed occupancy, daily reconciliation, seven-day admission forecasts and answers grounded in approved policy documents.
+Start with the [operator guide](docs/operations.md) and [scenario tracker](docs/acceptance.csv). Review the [Lakeflow recovery](docs/lakeflow-evidence.md), [forecast and policy results](docs/model-card.md) and [execution record](docs/continuation.md).
+
+The managed Databricks replay and the Linux integration are separate tests. No recurring job is enabled. Windows service deployment, automatic cloud transfer and a Databricks AI/BI dashboard remain outside the verified scope.
 
 ## Cloud prototype • 31 December 2026
 
@@ -14,7 +18,7 @@ The seven-day forecast produced 70 predictions. On held-out synthetic dates, the
 
 To reproduce the experiment, import the Python source as a Databricks notebook and run both cells in order in an isolated workspace with permission to create the lab schema and Volume. Use one writer at a time. Check [SQL diagnostics](sql/release_quality.sql) and the [26-requirement audit](docs/cloud-audit.md) for acceptance criteria and limits.
 
-The live ward and policy assistant remain simulations. The [local runtime drafts](docs/runtime-preflight.md) require verified image digests and testing on a personal computer. No production deployment is claimed.
+This earlier prototype used simulated events. The completion branch adds live services and a separate policy test. See the [Windows prerequisites](docs/runtime-preflight.md) and [logical model](docs/model/README.md).
 
 ## Step 02B | Container setup in progress
 
@@ -77,7 +81,7 @@ The daily sample is a separate synthetic input. Use **Inspect sample rows** to v
 | Admit once | Conflict | Same-version disagreement is quarantined |
 | Admit once and replay | Duplicate | Four raw deliveries across both sources yield one stay |
 
-The simulator covers sample admission comparisons. Implementing durable checkpoints, real Kafka ingestion and Delta MERGE remains scheduled for Steps 4 and 5.
+The offline simulator covers sample comparisons. See the operator guide for the connected workflow.
 
 ## Verify the planning materials
 
@@ -88,4 +92,4 @@ After setup, use the project interpreter and Node.js 18 or later.
 node tests/demo.cjs
 ```
 
-These checks cover diagram links, synthetic samples, requirements and simulated behaviour. The actual Kafka, Databricks, ML and retrieval acceptance tests remain pending.
+These planning checks cover diagram links, synthetic samples, requirements and simulated behaviour. Use the current tracker for service and data tests.
