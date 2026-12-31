@@ -47,9 +47,15 @@ def exercise(root):
     else:
         raise AssertionError("interruption missing")
     cmd = [sys.executable, "-m", "pipeline.daily", str(stage), str(lake), "--apply"]
-    subprocess.run(cmd, check=True, timeout=90)
+
+    def run_worker():
+        worker = subprocess.run(cmd, check=False, timeout=90)
+        if worker.returncode:
+            raise RuntimeError(f"Daily worker exited with status {worker.returncode}")
+
+    run_worker()
     pointer = current(lake)
-    subprocess.run(cmd, check=True, timeout=90)
+    run_worker()
     assert pointer == current(lake) and pointer["batch"] == 2
     assert len(read(lake / pointer["digest"] / "fact_encounters")) == 10
     print("PASS concurrent control update and fresh-worker replay")

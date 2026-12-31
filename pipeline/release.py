@@ -16,7 +16,9 @@ from pipeline.warehouse import balances, elapsed, kpis, periods, resolve
 def read(path):
     from deltalake import DeltaTable
 
-    return DeltaTable(str(path)).to_pyarrow_table().to_pylist()
+    # A short-lived replay worker must finish all reads before interpreter teardown.
+    dataset = DeltaTable(str(path)).to_pyarrow_dataset()
+    return dataset.to_table(use_threads=False).to_pylist()
 
 
 def freeze(path, rows):
