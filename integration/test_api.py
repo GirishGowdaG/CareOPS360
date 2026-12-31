@@ -77,7 +77,10 @@ def test_contract(monkeypatch):
                 assert response.headers["cache-control"] == "no-store"
             db.execute.return_value.fetchone.return_value = None
             assert (await client.post("/v1/alerts/9/acknowledge", headers=ops)).status_code == 404
-            assert db.execute.call_args.args[1] == ("test", "H01", 9)
+            write, lookup = db.execute.call_args_list[-2:]
+            assert write.args[1] == ("test", "H01", 9)
+            assert "acknowledged IS NULL" in write.args[0]
+            assert lookup.args[1] == ("H01", 9)
 
     asyncio.run(exercise())
 

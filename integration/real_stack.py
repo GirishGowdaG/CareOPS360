@@ -11,6 +11,8 @@ from confluent_kafka import Consumer
 
 from integration.daily import exercise_daily
 from integration.http_stack import exercise_http
+from integration.reorder import exercise_order
+from integration.vector_stack import exercise_vector
 from services.live import BROKER, TOPIC, deliver, project, publish
 
 
@@ -32,15 +34,14 @@ def exercise():
         assert db.execute("SELECT extversion FROM pg_extension WHERE extname='vector'").fetchone()
         db.execute("SET ROLE co_writer")
         publish("examples/H01_flow.jsonl")
-        client = Consumer(
-            {
-                "bootstrap.servers": BROKER,
-                "group.id": "accept-" + secrets.token_hex(6),
-                "enable.auto.commit": False,
-                "enable.auto.offset.store": False,
-                "auto.offset.reset": "earliest",
-            }
-        )
+        config = {
+            "bootstrap.servers": BROKER,
+            "group.id": "accept-" + secrets.token_hex(6),
+            "enable.auto.commit": False,
+            "enable.auto.offset.store": False,
+            "auto.offset.reset": "earliest",
+        }
+        client = Consumer(config)
         client.subscribe([TOPIC])
         results = []
         try:
@@ -53,11 +54,17 @@ def exercise():
                 assert msg.partition() == 0 and msg.offset() == len(results)
                 results.append(project(db, msg))
                 if len(results) == 9:
+                    client.close()
+                    client = Consumer(config)
+                    client.subscribe([TOPIC])
+                    msg = client.poll(20)
+                    assert msg and not msg.error() and msg.offset() == 8
                     assert project(db, msg) == "replay"
                     assert db.execute(
                         "SELECT occupied FROM co.changes ORDER BY seq DESC LIMIT 1"
                     ).fetchone() == (9,)
                 client.commit(message=msg, asynchronous=False)
+            exercise_order(db, client)
         finally:
             client.close()
         assert results == ["applied"] * 9 + ["duplicate", "applied", "applied", "duplicate"], (
@@ -74,13 +81,14 @@ def exercise():
         assert inbox.json()["total"] == 1
         db.execute("RESET ROLE")
         db.execute("SET ROLE co_app")
-        assert db.execute("SELECT count(*) FROM co.changes").fetchone() == (11,)
+        assert db.execute("SELECT count(*) FROM co.changes WHERE site='H01'").fetchone() == (11,)
         assert not db.execute("SELECT has_schema_privilege(current_user,'co','CREATE')").fetchone()[
             0
         ]
         print("PASS 13 deliveries, 11 changes, 9 occupied, B10 retained, one Mailpit message")
         exercise_http(db)
         exercise_daily(db)
+        exercise_vector(db)
 
 
 if __name__ == "__main__":

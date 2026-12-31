@@ -46,17 +46,29 @@ def embed(text):
 
 
 def ingest(db, path, meta, today):
-    if not meta.get("approved") is True or not meta.get("owner"):
+    scope = (meta["site"], meta["role"], meta["document"], meta["version"])
+
+    def withdraw():
+        with db.transaction():
+            db.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (json.dumps(scope),))
+            db.execute(
+                """UPDATE co.policies SET approved=false WHERE site=%s AND role_scope=%s
+              AND document=%s AND revision=%s AND approved""",
+                scope,
+            )
         return 0
+
+    if not meta.get("approved") is True or not meta.get("owner"):
+        return withdraw()
     start = date.fromisoformat(meta["start"])
     end = date.fromisoformat(meta["end"])
     if not start <= today < end:
-        return 0
+        return withdraw()
     raw = Path(path).read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
     if digest != meta["sha256"]:
         raise ValueError("changed guide")
-    text = raw.decode("utf8")
+    text = raw.decode("utf8").replace("\r\n", "\n")
     if INJECTION.search(text):
         raise ValueError("untrusted guide")
     sections = re.split(r"(?m)^## Section (\d+) [^\n]*\n", text)
@@ -64,6 +76,18 @@ def ingest(db, path, meta, today):
         raise ValueError("invalid document")
     added = 0
     with db.transaction():
+        db.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (json.dumps(scope),))
+        if db.execute(
+            """SELECT 1 FROM co.policies WHERE site=%s AND role_scope=%s
+            AND document=%s AND revision=%s AND content_hash IS DISTINCT FROM %s LIMIT 1""",
+            (*scope, digest),
+        ).fetchone():
+            raise ValueError("changed content requires a new revision")
+        db.execute(
+            """UPDATE co.policies SET approved=true, valid_from=%s,valid_until=%s,
+            owner_name=%s WHERE site=%s AND role_scope=%s AND document=%s AND revision=%s""",
+            (start, end, meta["owner"], *scope),
+        )
         for section, content in zip(sections[1::2], sections[2::2]):
             for index, paragraph in enumerate(content.strip().split("\n\n")):
                 if not paragraph.strip() or len(paragraph) > 1500:
