@@ -18,6 +18,7 @@ The local Next.js screen streams bed changes. The hosted app shows the last succ
 | dbt on Databricks | Four views and three data tests passed on both runs. dbt Core 1.12.0 and dbt-databricks 1.13.2. |
 | Second ward training run | 410 examples, ten event-horizon estimates. The source has 600 accepted network events plus 11 earlier fixture events outside this topic. |
 | Ollama and pgvector | Indexed 80 approved passages with all-minilm. Qwen 2.5 0.5B returned an exact cited excerpt for staff and patients at all ten sites. The test covered two questions repeated across 20 accounts. |
+| Connected browser | GitHub Chrome saw all 100 H01 events with p95 of 0.794 seconds. All seven report views and the staff finance denial passed. |
 | Application tests | 61 Python tests and 65 subtests passed. The React checks covered admin, staff and patient views. |
 | Job timing | The installed Windows worker was invoked manually with the scheduled arguments. Completion took about 3 minutes 17 seconds. The next unattended trigger has not been observed. |
 
@@ -44,7 +45,7 @@ flowchart LR
 1. The [exporter](../deployment/live_export.py) checks contiguous offsets against accepted events and the census. It commits a private archive cursor only after reading back the uploaded files and manifest.
 2. [Auto Loader](../databricks/09_ward.py) runs with availableNow and a persistent checkpoint. A second run retained 540 earlier deliveries and added 30. Silver merges accepted events by hospital and event ID. Uncommitted files, malformed data, gaps and duplicates block publication or enter quarantine.
 3. [Source collection](../deployment/ward_sources.py) uses the configured PostgreSQL inventory and synthetic daily CSV, JSON and loopback FastAPI stock inputs for every hospital. Faker generates the fixtures. The operational support snapshot uses a separate Silver merge.
-4. Four [dbt models](../analytics/models) build daily movements, current wards, rolling model features and network planning. The [release gate](../deployment/ward_release.py) compares counts and current beds with PostgreSQL, verifies every site has a matching prediction and checks the network cutoff and horizons. A changed aggregate changes the hosted build fingerprint even on a same-day release.
+4. Four [dbt models](../analytics/models/schema.yml) build daily movements, current wards, rolling model features and network planning. The [release gate](../deployment/ward_release.py) compares counts and current beds with PostgreSQL, verifies every site has a matching prediction and checks the network cutoff and horizons. A changed aggregate changes the hosted build fingerprint even on a same-day release.
 5. The [ward model](../databricks/10_ward_forecast.py) uses previous movements and occupied beds to estimate admissions in the next ten movements. The first 570 events yielded 380 training examples and ten estimates. There is only one observed ward day. This model has no demonstrated out-of-sample accuracy.
 6. The seven-day Random Forest uses the original 365-day network history. The ten-bed simulator is a different population. Mixing the totals would inflate admissions. H01 and H09 use the weekly baseline in the planning view while their accuracy flags remain visible. This is a fallback, not evidence of improved model accuracy.
 

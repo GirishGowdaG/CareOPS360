@@ -1,5 +1,9 @@
 # CareOps 360 change history
 
+## 2027-01-01 | Submission links 05
+
+Verified the corrected connected browser checks for seven report views and staff finance denial. All 100 Chrome events arrived with p95 of 0.794 seconds. The documentation checker rejected a directory target in the new delivery review. Linked the dbt schema file directly and repeated the checks. No application code changed.
+
 ## 2027-01-01 | Desktop report navigation 04
 
 The browser regression timed out because the local staff menu omitted four allowed reports. Restored Overview, Inventory, Labs and Forecast. The connected check now verifies that Claims is absent from the staff menu and a direct authenticated request returns 403. The earlier GitHub run failed at the published report browser check. Rebuilt the Next.js application and checked the updated test script locally.
