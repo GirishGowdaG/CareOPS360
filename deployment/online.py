@@ -65,7 +65,7 @@ def snapshot(cp):
     return json.dumps({"day": str(day), "hospitals": hospitals}, allow_nan=False).encode()
 
 
-def publish(bundle):
+def publish(bundle, supplement=None):
     cp = load("network-checkpoint.bin")
     cfg = load("online.bin")
     assets = {f: (Path("hosted") / f).read_bytes() for f in FILES}
@@ -82,11 +82,29 @@ def publish(bundle):
         ):
             raise ValueError("Invalid private chat access mapping")
     assets["chat-access.json"] = encode(grants)
+    named = load("dashboard-access.bin") if (HOME / "dashboard-access.bin").exists() else {}
+    for email, entry in named.items():
+        if (
+            email != email.casefold()
+            or "@" not in email
+            or set(entry) != {"role", "site"}
+            or entry["role"] not in {"staff", "patient"}
+            or entry["site"] not in SITES
+        ):
+            raise ValueError("Invalid named access")
+    assets["dashboard-access.json"] = encode(named)
+    if supplement is not None:
+        if set(supplement) != {"wards", "planning"} or any(
+            sorted(rows) != list(SITES) for rows in supplement.values()
+        ):
+            raise ValueError("Incomplete Gold release")
+        assets["release.json"] = encode({**json.loads(snapshot(cp)), **supplement})
     fingerprint = sha(encode({k: sha(v) for k, v in assets.items()}))
     if cfg.get("digest") == cp["digest"] and cfg.get("build") == fingerprint:
         logging.getLogger("daily").info("Online release already published %s", cp["day"])
         return
-    assets["release.json"] = snapshot(cp)
+    if supplement is None:
+        assets["release.json"] = snapshot(cp)
     w = client()
     app = w.apps.get(NAME)
     if not app.id or cfg["id"] != app.id:

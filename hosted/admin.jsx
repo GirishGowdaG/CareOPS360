@@ -90,6 +90,13 @@ export function Admin({data,rows,view,choose,open}) {
   ];
   return <div className="admin">
     {summary && <>
+      {data.wards && <Grid title="PostgreSQL wards / latest Gold release"
+        heads={['Site','Last event (IST)','Admitted','Transferred','Discharged','In beds','Free','On shift','Stock','Service due','Next 10 events / expected admits']}
+        items={sites.map(h=>{const w=data.wards[h.site];return [siteLink(h),w.as_of,w.admissions,w.transfers,w.discharges,w.occupied,w.free,w.on_shift,w.stock,w.due,w.expected]})}
+        caption="Counts cover the date of each ward's last event. These ten-bed training wards use a separate population from the daily network below. The estimate covers ten events, not ten days."/>}
+      {data.planning && <Grid title="Seven-day network planning" heads={['Site','Method','Review','D+1','D+2','D+3','D+4','D+5','D+6','D+7']}
+        items={sites.map(h=>{const p=data.planning[h.site];return [siteLink(h),p.method,p.status,...p.values]})}
+        caption="Uses last week's count where the model lost to the weekly baseline. Original model results remain in Capacity."/>}
       <div className="duty-stats">{cards.map(([name,val,detail,target]) =>
       <button key={name} onClick={()=>open(target)}><span>{name} ↗</span><strong>{val}</strong><span>{detail}</span></button>)}</div>
       <div className="line admin-strip">

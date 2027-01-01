@@ -1,0 +1,11 @@
+careops:
+  target: lab
+  outputs:
+    lab:
+      type: databricks
+      catalog: workspace
+      schema: "{{ env_var('CAREOPS_SCHEMA') }}"
+      host: "{{ env_var('CAREOPS_HOST') }}"
+      http_path: "{{ env_var('CAREOPS_HTTP') }}"
+      token: "{{ env_var('DBT_ENV_SECRET_WARD') }}"
+      threads: 1

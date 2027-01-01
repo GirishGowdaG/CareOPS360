@@ -47,6 +47,8 @@ def create_app(root):
         raise ValueError("Missing owner")
     grants_file = root / "chat-access.json"
     grants = json.loads(grants_file.read_bytes()) if grants_file.exists() else {}
+    named_file = root / "dashboard-access.json"
+    named = json.loads(named_file.read_bytes()) if named_file.exists() else {}
     data = json.loads((root / "release.json").read_bytes())
     auth_file = root / "roles.json"
     accounts = json.loads(auth_file.read_bytes()) if auth_file.exists() else {}
@@ -100,12 +102,33 @@ def create_app(root):
                 item = sessions.get(token)
             if not item or item[0] != email or item[2] <= time.monotonic():
                 raise HTTPException(401)
+            if len(item) == 4:
+                return {"role": item[1], "site": item[3], "dashboard": True}
             return {"role": item[1]}
         if email != owner:
             if email in grants:
                 return grants[email]
             raise HTTPException(403)
         raise HTTPException(401)
+
+    @app.post("/v1/workspace-login")
+    def workspace_login(request: Request):
+        email = email_of(request)
+        entry = named.get(email)
+        if (
+            request.headers.get("sec-fetch-site", "same-origin") != "same-origin"
+            or not entry
+            or entry.get("role") not in {"staff", "patient"}
+            or entry.get("site") not in {r["site"] for r in data["hospitals"]}
+        ):
+            raise HTTPException(403)
+        token = secrets.token_urlsafe(32)
+        with lock:
+            for key in list(sessions):
+                if sessions[key][2] <= time.monotonic():
+                    del sessions[key]
+            sessions[token] = (email, entry["role"], time.monotonic() + 1800, entry["site"])
+        return {"token": token, "role": entry["role"]}
 
     @app.post("/v1/login")
     def login(request: Request, form: Login):
@@ -151,7 +174,9 @@ def create_app(root):
     @app.post("/v1/shift")
     async def report_shift(request: Request, report: ShiftReport):
         grant = identity(request)
-        if grant["role"] != "staff" or "site" in grant:
+        if grant["role"] != "staff" or (
+            "site" in grant and (not grant.get("dashboard") or grant["site"] != report.site)
+        ):
             raise HTTPException(403)
         if request.headers.get("sec-fetch-site", "same-origin") != "same-origin":
             raise HTTPException(403)
@@ -167,7 +192,7 @@ def create_app(root):
     @app.get("/v1/network")
     async def network(request: Request):
         grant = identity(request)
-        if "site" in grant:
+        if "site" in grant and not grant.get("dashboard"):
             raise HTTPException(403)
         if grant["role"] == "admin":
             return {**data, "shift_reports": reports.copy()} if reports else data
@@ -196,7 +221,11 @@ def create_app(root):
             )
         return {
             "day": data["day"],
-            "hospitals": [{k: v for k, v in r.items() if k in fields} for r in data["hospitals"]],
+            "hospitals": [
+                {k: v for k, v in r.items() if k in fields}
+                for r in data["hospitals"]
+                if grant.get("site", r["site"]) == r["site"]
+            ],
         }
 
     @app.post("/v1/ask")

@@ -69,3 +69,8 @@ test-results/
 /hosted/app.js
 /hosted/chat-access.json
 /hosted/roles.json
+
+/analytics/target/
+/analytics/dbt_packages/
+/analytics/.user.yml
+/hosted/dashboard-access.json

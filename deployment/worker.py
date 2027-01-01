@@ -30,11 +30,12 @@ def execute():
         if "--online" in sys.argv:
             from deployment.online import publish
 
-            publish(base / "hosted/app.js")
-        if "--network" in sys.argv and (HOME / "live-access.bin").exists():
-            from deployment.live_export import export
+            if "--network" in sys.argv and (HOME / "live-access.bin").exists():
+                from deployment.ward_release import refresh
 
-            export()
+                publish(base / "hosted/app.js", refresh())
+            else:
+                publish(base / "hosted/app.js")
     except Exception as exc:  # noqa: BLE001 - scheduler receives a nonzero exit without private details
         log.error("Task failed %s", type(exc).__name__)
         return 1

@@ -48,7 +48,7 @@ def table_widget(name, title, fields, y):
     }
 
 
-def definition(ns):
+def definition(ns, ward=False):
     measures = [
         ("admissions", "Admissions", 1),
         ("occupancy", "Beds %", 100),
@@ -138,6 +138,33 @@ def definition(ns):
             ),
         ]
     )
+    extra = []
+    if ward:
+        fields = [
+            ("site", "Site"),
+            ("recorded", "Last event IST"),
+            ("admissions", "Admitted"),
+            ("transfers", "Transfers"),
+            ("discharges", "Discharged"),
+            ("occupied", "In beds"),
+            ("free", "Free"),
+            ("on_shift", "On shift"),
+            ("stock", "Stock"),
+            ("due", "Service due"),
+        ]
+        widget = table_widget("wards", "PostgreSQL training wards / last event day", fields, 30)
+        widget["widget"]["queries"][0]["query"]["datasetName"] = "wards"
+        layout.append(widget)
+        columns = ", ".join(f"cast({k} as string) as {k}" for k, _ in fields[2:])
+        extra = [
+            {
+                "name": "wards",
+                "displayName": "Ward Gold",
+                "queryLines": [
+                    f"SELECT site,cast(from_utc_timestamp(last_event,'Asia/Kolkata') as string) recorded,{columns} FROM {ns}.gold_ward ORDER BY site"
+                ],
+            }
+        ]
     return {
         "datasets": [
             {
@@ -145,7 +172,8 @@ def definition(ns):
                 "displayName": "Daily network",
                 "queryLines": query.splitlines(keepends=True),
             }
-        ],
+        ]
+        + extra,
         "pages": [
             {
                 "name": "network",
@@ -160,7 +188,9 @@ def definition(ns):
 def main():
     w = client()
     cfg = config(w)
-    doc = definition("workspace." + cfg["schema"])
+    doc = definition("workspace." + cfg["schema"], ward=True)
+    if len(sql(w, cfg, doc["datasets"][1]["queryLines"][0])) != 10:
+        raise ValueError("Incomplete ward dashboard")
     rows = sql(w, cfg, "".join(doc["datasets"][0]["queryLines"]))
     if [r[0] for r in rows] != list(SITES) or any(None in r for r in rows):
         raise ValueError("dashboard dataset incomplete")
@@ -185,7 +215,7 @@ def main():
     w.lakeview.update(dashboard_id=key, dashboard=draft)
     w.lakeview.publish(dashboard_id=key, warehouse_id=cfg["warehouse"], embed_credentials=False)
     saved = w.lakeview.get(key)
-    assert len(json.loads(saved.serialized_dashboard)["pages"][0]["layout"]) == 9
+    assert len(json.loads(saved.serialized_dashboard)["pages"][0]["layout"]) == 10
     print("Published", saved.display_name)
 
 

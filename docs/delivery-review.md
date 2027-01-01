@@ -1,54 +1,68 @@
-# CareOps 360 delivery review
+# CareOps 360 | Submission review
 
-Reviewed 1 January 2027 against the [26 functional requirements](CareOps360_CO-001_Requirements_v0.2.1.md) and the proposed technology stack. Scope is a ten-site synthetic demo. Customer production release is blocked.
+1 January 2027 / H01 through H10 / Synthetic data only
 
-## Follow one admission
+## What to demonstrate
 
-| Path | Where the data goes | Result |
-|---|---|---|
-| Live ward | Python → Kafka → PostgreSQL → FastAPI → Next.js | Staff can see the local census change. All ten hospitals recorded admissions, transfers and discharges. |
-| Event archive | PostgreSQL deliveries + accepted events + changes → checks → Unity Catalog Volume | Verified separate ranges 0–129 and 130–229. The first 230 events were read back. The Windows worker calls the exporter after app publication. The scheduled run with this new step remains to be observed. |
-| Daily analytics | Synthetic daily JSON → Volume → Bronze → Silver → Gold → SQL and AI/BI | Uses landing/network/v1. The job can generate its daily file when missing. It does not ingest the landing/live/v1 archive. |
-| Online app | Checked daily output → local report snapshots → Databricks App | The hosted React dashboard shows daily releases. It does not subscribe to the PC's Kafka stream. |
-| Forecasting | Daily Gold admissions → scikit-learn random forest → MLflow → Delta forecasts | Seven dates at each hospital. Model error exceeded the weekly baseline at H01 and H09 in the latest monitor. |
-| Policy assistant | Approved handbooks → Ollama → pgvector → scoped retrieval → local model → cited excerpt | Separate from the hosted assistant. [Local operation and checks](live-network.md). |
+Open the private Databricks app **careops360-network** and choose Admin, then Summary. The PostgreSQL table shows each training ward's latest event timestamp in India, counts for that event day, beds, staffing, inventory, maintenance and a movement forecast. The separate planning table shows seven daily estimates per hospital. Open **CareOps360 - Daily operations and forecasts** in AI/BI for the ten-site comparison and the new ward table.
 
-A new PostgreSQL admission has no demonstrated path to the hosted daily KPIs. Before merging the two paths, establish an authoritative event feed for each hospital and a consistent staffed-bed inventory. The ten-bed local training wards and daily generated hospitals use different populations. Simply adding counts would risk double counting.
+The local Next.js screen streams bed changes. The hosted app shows the last successful batch. A report can be older than the ward events. Read the dates on the tables before comparing them.
 
-## Databricks evidence
+## Trace a transaction
 
-[Read-only verification](../deployment/verify_lake.py) for the 365 days ending 31 December 2026 checked the following objects.
+~~~mermaid
+flowchart LR
+  A[Python simulator] --> K[Kafka] --> P[PostgreSQL]
+  P --> L[Local FastAPI and Next.js]
+  P --> E[Checked incremental export] --> V[Unity Catalog Volume]
+  V --> B[Auto Loader and Bronze Delta] --> S[Silver events]
+  X[CSV shifts, JSON equipment, REST stock and PostgreSQL beds] --> U[Silver support]
+  S --> G[dbt ward Gold]
+  U --> G
+  G --> M[Random Forest movement forecast]
+  G --> D[AI/BI]
+  M --> R[PostgreSQL reconciliation and app publication]
+  G --> R
+  N[365 days of network history] --> H[Network Gold and MLflow] --> F[Seven-day planning] --> R
+~~~
 
-| Object | Observed result |
-|---|---|
-| bronze_daily | 365 daily batches |
-| silver_daily | 3,650 hospital-days |
-| quarantine_daily | Zero rejected batches at review time. This alone does not prove rejection handling. |
-| gold_releases | 365 approved dates |
-| gold_daily | 3,650 hospital-days and 68,039 admissions. This SQL view joins Silver to checked release records. |
-| Reporting views | Seven populated facts and seven populated dimensions |
-| network_daily | 70 forecast rows for the cutoff, seven unique horizons per hospital |
-| AI/BI dataset | Ten sites, 194 admissions on the last reporting day |
-| Lakeflow | Network daily schedule enabled, last run successful. Validation, desktop and H01 jobs were on demand. |
+1. The [exporter](../deployment/live_export.py) checks contiguous offsets against accepted events and the census. It commits a private archive cursor only after reading back the uploaded files and manifest.
+2. [Auto Loader](../databricks/09_ward.py) runs with availableNow and a persistent checkpoint. A second run retained 540 earlier deliveries and added 30. Silver merges accepted events by hospital and event ID. Uncommitted files, malformed data, gaps and duplicates block publication or enter quarantine.
+3. [Source collection](../deployment/ward_sources.py) uses the configured PostgreSQL inventory and synthetic daily CSV, JSON and loopback FastAPI stock inputs for every hospital. Faker generates the fixtures. The operational support snapshot uses a separate Silver merge.
+4. Four [dbt models](../analytics/models) build daily movements, current wards, rolling model features and network planning. The [release gate](../deployment/ward_release.py) compares counts and current beds with PostgreSQL, verifies every site has a matching prediction and checks the network cutoff and horizons. A changed aggregate changes the hosted build fingerprint even on a same-day release.
+5. The [ward model](../databricks/10_ward_forecast.py) uses previous movements and occupied beds to estimate admissions in the next ten movements. The first 570 events yielded 380 training examples and ten estimates. There is only one observed ward day. This model has no demonstrated out-of-sample accuracy.
+6. The seven-day Random Forest uses the original 365-day network history. The ten-bed simulator is a different population. Mixing the totals would inflate admissions. H01 and H09 use the weekly baseline in the planning view while their accuracy flags remain visible. This is a fallback, not evidence of improved model accuracy.
 
-## Requirements and stack
+## Run and verify
 
-| Plan | Evidence and scope |
-|---|---|
-| FR-01 to FR-06 | Kafka projection, version checks, alerts and reconnecting streams implemented. The local test measured the 95th percentile at 1.30 seconds rounded up across 100 events through the Next.js proxy. Browser paint time under customer load is unverified. |
-| FR-07 to FR-13 | PostgreSQL, CSV, JSON, REST and event extraction exist in [the extractor](../pipeline/extract.py) and test fixtures. The scheduled network release uses finite synthetic batches. It does not run the complete five-source flow for all ten hospitals. The network job uses batch reads, not Auto Loader. Rehearse interruption, rejection and replay with customer-shaped synthetic data. |
-| FR-14 to FR-18 | Spark SQL views, historical dimensions, KPI logic, rules and Mailpit tests exist. Capacity delivery and repeat acknowledgement were checked locally. Mailpit is a test inbox. Customer escalation and response procedures are unverified. |
-| FR-19 to FR-21 | Checked forecast coverage and monitoring. Resolve the two accuracy warnings and agree acceptance thresholds before operational use. |
-| FR-22 to FR-26 | Scoped local policy and numeric routing are separate from hosted demo chat. Twenty role/site accounts passed access checks. Require a customer-approved policy corpus, role tests and an answer-quality review. |
+Use the configured Windows account and Docker Desktop. The existing network job runs at 00:30 IST. The 01:00 Windows task runs the network handoff, exports ward events, triggers the two Lakeflow tasks around dbt, reconciles and deploys. Keep the PC available. If the feed is stopped, there are no new events to publish. A failed release leaves the last app snapshot in place. Inspect daily.log, the two ward jobs and dbt results before replaying. AI/BI reads current SQL views and can refresh independently.
 
-Draw.io and Mermaid files, Git, GitHub, Docker, FastAPI, Pydantic, React, Next.js, pytest and GitHub Actions are present. The project uses Python generators without a verified Faker dependency. Swagger UI is available on the local API. No Bruno collection, GitHub Projects board or specific editor workflow was verified. GitHub Actions runs checks. Deployment uses scripts and scheduled tasks.
+Use [the local guide](live-network.md) for a simulation. The Windows runtime needs [desktop dependencies](../requirements-desktop.in) and a separate virtual environment at %LOCALAPPDATA%\CareOps360\dbt with [these packages](../analytics/requirements.txt). A configured OAuth login, private project files and workspace bootstrap are required. The profile obtains a short-lived credential from the Windows session. Keep logs, compiled models, snapshots and credentials outside source control.
 
-The [lakehouse implementation](../pipeline/lake.py) uses PySpark, Delta and SQL directly. No dbt project, models or dbt run were found. The requirements allow SQL and PySpark in place of dbt. A dbt migration is a separate decision if the customer requires that tool.
+~~~powershell
+$root="$env:LOCALAPPDATA\CareOps360"
+$python="$root\runtime\Scripts\python.exe"
+& $python -I -B "$root\network-online-v9\deployment\worker.py" --network --online
+~~~
 
-## Release gates
+To inspect published totals in the project schema, run the following SQL.
 
-1. Use a commercial environment with agreed availability and support. [Databricks Free Edition restrictions](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations) prohibit commercial use.
-2. Trace a single admission and correction from the source to a published report. Replay the files, prove a single effect, isolate invalid records, and retain the previous release on failure.
-3. Replace shared demo access with individual identities, hospital-specific authorisation, audit records and a reviewed privacy and retention design. Do not process real patient data in this demo.
-4. Remove dependence on a personal PC for unattended customer workloads. Test backup restoration, outages, capacity, monitoring, notifications and recovery objectives.
-5. Complete customer acceptance testing for KPI definitions, forecasting, role isolation, chatbot refusals and the live screen latency target. Obtain sign-off before release.
+~~~sql
+SELECT site, ward_day, admissions, transfers, discharges, occupied, free, last_pos
+FROM gold_ward ORDER BY site;
+SELECT site, method, status, count(*) AS days
+FROM gold_outlook GROUP BY ALL ORDER BY site;
+~~~
+
+## Access and recovery
+
+- The owner retains the demo role switcher. Named staff and patients require explicit workspace access and a private dashboard-access.bin mapping from lowercase workspace email to role and site. Chat-only grants stay separate. No customer accounts were invited. Twenty synthetic mappings were tested. Keep the identity proxy in place.
+- Run python -m deployment.ward_audit from the configured desktop environment for visible broad grants. Check inherited access and external sharing separately. No patient identifiers are included in the new hosted ward aggregates.
+- A local restore into an isolated database produced matching event hashes for 581 records across all ten sites. This was a point-in-time exercise. Schedule protected backups, define recovery targets and rehearse complete recovery before operational use.
+- GitHub Actions validates code and has a separate dbt parse job. The manual cloud build requires a protected careops-lab environment and a separate authorized credential. It is not enabled with the owner's personal login. The working daily deployment uses Windows OAuth. VS Code 1.150.0 was verified. No public GitHub Projects board was confirmed.
+
+## Delivery boundary
+
+This is a non-commercial demonstration. [Databricks Free Edition limits](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations) prohibit commercial use. Before a customer pilot, obtain eligible hosting, replace synthetic interfaces with authorized sources, validate identities and data isolation, review privacy obligations, remove demo credentials, test outage alerts, assess sustained load and get customer acceptance. No live patient data or clinical decisions.
+
+See the [historical review](archive-review.md) for the previous architecture and the original gaps.

@@ -1,5 +1,11 @@
 # CareOps 360 change history
 
+## 2027-01-01 | Ward integration 02
+
+Connected incremental PostgreSQL exports to Auto Loader, Delta Bronze and Silver, four dbt models, Databricks AI/BI and the hosted admin summary. Added synthetic shift CSV, equipment JSON and pharmacy REST sources, named site access, a grant audit and an additional movement forecast. H01 and H09 retain accuracy warnings and use a planning fallback. The first reconciliation found a local control query reading the wrong JSON level. Corrected it to read the original event and join the committed census. Confirmed 234 admissions across 570 accepted movements before publishing. The next ingestion reached 600 deliveries.
+
+Verified 61 tests plus 65 subtests, React admin, staff and patient suites, Ruff, seven dbt build steps, the private app deployment, ten dashboard widgets and a PostgreSQL restore with equal hashes. No broad direct grants were visible. See the [submission review](docs/delivery-review.md) for delivery scope. Free Edition excludes commercial use. No customer acceptance or real patient processing is claimed.
+
 ## 2027-01-01 | Live network 01
 
 Added ten-site Kafka and PostgreSQL occupancy, role-scoped Next.js navigation, local policy indexing and a verified event archive. Tested 20 accounts, ten parallel streams and 100 changes with p95 of 1.30 seconds rounded up through Next.js. Tested Mailpit delivery and repeat acknowledgement. Verified 230 archived deliveries in two incremental batches. The ten-site daily worker includes the export. Its next scheduled execution remains unobserved.

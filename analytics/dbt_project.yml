@@ -1,0 +1,9 @@
+name: careops
+version: '1.0.0'
+config-version: 2
+profile: careops
+models:
+  careops:
+    +materialized: view
+    +persist_docs:
+      relation: true

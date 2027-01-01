@@ -1,0 +1,19 @@
+version: 2
+sources:
+  - name: operations
+    schema: "{{ target.schema }}"
+    tables:
+      - name: silver_ward
+      - name: silver_ward_support
+      - name: network_daily
+      - name: forecast_monitor
+models:
+  - name: gold_ward_daily
+    description: Accepted PostgreSQL changes grouped by event day in India.
+  - name: gold_ward
+    description: Latest committed ten-bed ward census and admissions by hospital. Synthetic only.
+    columns:
+      - name: site
+        data_tests: [unique, not_null]
+  - name: gold_outlook
+    description: Seven-day planning estimates with an explicit baseline fallback on accuracy warnings.

@@ -313,6 +313,16 @@ function App(){
     window.addEventListener('sync-report',sync);
     return ()=>{clearInterval(timer);window.removeEventListener('sync-report',sync)};
   },[]);
+  async function namedLogin(){
+    wait(true);note('');
+    try{
+      const res=await fetch('/v1/workspace-login',{method:'POST',headers:headers(),redirect:'error'});
+      if(!res.ok)throw Error();
+      const profile=await res.json();
+      choose(profile.role);session=profile.token;
+      await load();
+    }catch{note('This workspace account has no assigned hospital access.')}finally{wait(false)}
+  }
   async function login(e){
     e.preventDefault();wait(true);note('');
     const password=new FormData(e.target).get('password');e.target.reset();
@@ -334,6 +344,7 @@ function App(){
     <input id="pw" type="password" name="password" autoComplete="current-password" required maxLength={128}/>
     <button disabled={busy}>{busy?'Signing in...':'Sign in'}</button></form>
     {error&&<p role="alert">{error}</p>}
+    <button type="button" disabled={busy} onClick={namedLogin}>Use assigned workspace access</button>
     <footer>Synthetic data only. Do not enter your Databricks password.</footer>
   </section></main>
 }

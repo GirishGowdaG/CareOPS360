@@ -6,7 +6,7 @@ See the [delivery review](docs/delivery-review.md) for verified pipelines, tool 
 
 ## Live desktop dashboard
 
-Follow the [local network guide](docs/live-network.md) for H01 through H10. A Python simulator sends admissions, transfers and discharges through Kafka to PostgreSQL. Staff can watch bed counts and acknowledge alerts in Next.js. Staff and patients can ask the local Ollama assistant questions using separate pgvector policy collections. The Windows task archives reconciled events in a separate Databricks Volume folder.
+Follow the [local network guide](docs/live-network.md) for H01 through H10. A Python simulator sends admissions, transfers and discharges through Kafka to PostgreSQL. Staff can watch bed counts and acknowledge alerts in Next.js. Staff and patients can ask the local Ollama assistant questions using separate pgvector policy collections. The Windows task reconciles PostgreSQL deliveries and uploads them to a Unity Catalog Volume. Auto Loader, Delta and [dbt](analytics/dbt_project.yml) turn the events into daily ward counts. The admin summary and AI/BI show the latest checked ward results.
 
 ## Online dashboard
 
