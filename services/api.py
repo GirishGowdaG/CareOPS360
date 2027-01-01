@@ -219,6 +219,15 @@ def ask(body: Question, user=AUTH):
     if any(s != site for s in re.findall(r"\bH\d\d\b", q.upper())):
         raise HTTPException(403)
     numeric = bool(re.search(r"\b(free|available|how many|count)\b", q, re.IGNORECASE))
+    if os.getenv("CAREOPS_LOCAL_NETWORK") == "1":
+        numeric = bool(
+            re.search(r"\b(beds?|occupancy|census)\b", q, re.IGNORECASE)
+            and re.search(
+                r"\b(how many|free|available|count|occupied|current|now|today|vacant|census)\b",
+                q,
+                re.IGNORECASE,
+            )
+        )
     if numeric:
         require(user, {"operations"})
     with connection() as db:
@@ -242,6 +251,8 @@ def ask(body: Question, user=AUTH):
                     q,
                 )
             result["policy"] = (
-                answer(db, site, user[2], policy_question) if user[2] == "operations" else MISSING
+                answer(db, site, user[2], policy_question)
+                if user[2] == "operations" or os.getenv("CAREOPS_LOCAL_NETWORK") == "1"
+                else MISSING
             )
         return result

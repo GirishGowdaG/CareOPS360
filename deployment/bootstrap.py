@@ -92,7 +92,10 @@ def replay(db):
             consumer.commit(message=message, asynchronous=False)
     finally:
         consumer.close()
-    if db.execute("SELECT count(*) FROM co.changes").fetchone() != (11,):
+    if db.execute(
+        "SELECT count(*) FROM co.changes WHERE site='H01' AND event_id IN (SELECT convert_from(raw,'UTF8')::jsonb->>'event_id' FROM co.deliveries WHERE topic=%s AND outcome='applied')",
+        (TOPIC,),
+    ).fetchone() != (11,):
         raise ValueError("unexpected occupancy changes")
     deliver(db)
     time.sleep(1)

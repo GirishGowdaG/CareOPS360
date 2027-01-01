@@ -45,7 +45,7 @@ def embed(text):
     return name + "@" + digest + ":" + str(len(values)), json.dumps(values)
 
 
-def ingest(db, path, meta, today):
+def ingest(db, path, meta, today, *, encoder=None):
     scope = (meta["site"], meta["role"], meta["document"], meta["version"])
 
     def withdraw():
@@ -97,7 +97,7 @@ def ingest(db, path, meta, today):
             for index, paragraph in enumerate(content.strip().split("\n\n")):
                 if not paragraph.strip() or len(paragraph) > 1500:
                     raise ValueError("invalid paragraph")
-                model, vector = embed(paragraph)
+                model, vector = (encoder or embed)(paragraph)
                 added += db.execute(
                     """INSERT INTO co.policies(site,role_scope,document,revision,section,
                 chunk_id,model,body,embedding,approved,valid_from,valid_until,owner_name,content_hash)
@@ -121,18 +121,38 @@ def ingest(db, path, meta, today):
     return added
 
 
+HANDBOOKS = {"operations": "Operations handbook", "policy_reader": "Patient handbook"}
+
+
 def answer(db, site, role, question):
+    if os.getenv("CAREOPS_LOCAL_NETWORK") == "1":
+        if (
+            role not in HANDBOOKS
+            or INJECTION.search(question)
+            or re.search(
+                r"\b(diagnos\w*|prescri\w*|dose|dosage|medic\w*|treat\w*|symptom\w*|emergency)\b",
+                question,
+                re.IGNORECASE,
+            )
+        ):
+            return MISSING
+        return retrieve(db, site, role, HANDBOOKS[role], question, question)
+
     if INJECTION.search(question) or not re.search(
         r"\b(capacity|occupancy)\b", question, re.IGNORECASE
     ):
         return MISSING
     if not re.search(r"\b(who|review\w*|acknowledge\w*)\b", question, re.IGNORECASE):
         return MISSING
+    return retrieve(db, site, role, GUIDE, question, "Capacity alert review. " + question)
+
+
+def retrieve(db, site, role, document, question, query):
     try:
-        model, vector = embed("Capacity alert review. " + question)
+        model, vector = embed(query)
         row = db.execute(
             "SELECT * FROM co.search_guide(%s,%s,%s,%s,%s::vector)",
-            (site, role, model, GUIDE, vector),
+            (site, role, model, document, vector),
         ).fetchone()
         if not row or row[4] is None or row[4] > 0.55 or INJECTION.search(row[3]):
             return MISSING

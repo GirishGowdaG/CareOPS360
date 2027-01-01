@@ -4,3 +4,5 @@
 *.drawio text eol=lf
 *.mmd text eol=lf
 *.ps1 text eol=crlf
+
+examples/network/*.md text eol=lf

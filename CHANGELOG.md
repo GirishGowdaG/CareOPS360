@@ -1,5 +1,11 @@
 # CareOps 360 change history
 
+## 2027-01-01 | Live network 01
+
+Added ten-site Kafka and PostgreSQL occupancy, role-scoped Next.js navigation, local policy indexing and a verified event archive. Tested 20 accounts, ten parallel streams and 100 changes with p95 of 1.30 seconds rounded up through Next.js. Tested Mailpit delivery and repeat acknowledgement. Verified 230 archived deliveries in two incremental batches. The ten-site daily worker includes the export. Its next scheduled execution remains unobserved.
+
+Passed 60 tests and 65 subtests, Ruff and the web build. Rechecked the 365-day lakehouse, 14 views and 70 forecasts. See the delivery review for missing live-to-Gold integration and customer release gates. Local Ollama model acceptance is pending after an interrupted image download.
+
 ## 2027-01-01 | Lakehouse 01
 
 Promoted the ten-site medallion notebook after a saved validation run. The initial temporary submission used an incompatible Pydantic environment and stopped before ingestion. A saved validation job completed the full 365-day backfill. Verified 3,650 site-days, 68,039 admissions, 14 populated reporting views, no missing department joins, 70 unique predictions and model version 1. The automatic-mode replay returned the same output and model version. Published nine AI/BI widgets and configured 00:30 IST scheduling and failure notification to the workspace owner. Windows worker v9 verified reuse and passed a same-day restart. Local tests passed 48 checks and 65 subtests.

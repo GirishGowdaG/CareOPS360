@@ -44,7 +44,7 @@ def publish(path):
         raise RuntimeError("Kafka delivery incomplete")
 
 
-def project(db, msg):
+def project(db, msg, decoder=decode):
     raw = msg.value() or b""
     position = (msg.topic(), msg.partition(), msg.offset())
     with db.transaction():
@@ -65,7 +65,7 @@ def project(db, msg):
                 raise ValueError("offset collision")
             return "replay"
         try:
-            event = decode(raw)
+            event = decoder(raw)
         except ValueError:
             outcome = "malformed"
         else:
@@ -88,7 +88,8 @@ def apply_event(db, e):
     ward.stays = {
         k: Stay(v, b)
         for k, v, b in db.execute(
-            "SELECT encounter,version,bed FROM co.beds WHERE site=%s", (site,)
+            "SELECT encounter,version,bed FROM co.beds WHERE site=%s AND (NOT closed OR encounter=%s)",
+            (site, e.encounter_id),
         )
     }
     previous = db.execute(

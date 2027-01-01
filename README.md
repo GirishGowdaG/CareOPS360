@@ -1,6 +1,12 @@
 # CareOps 360
 
-CareOps 360 is a hospital operations demo using synthetic data. It combines a live ward display for H01 with a daily reporting and forecasting workflow for ten hospitals.
+CareOps 360 is a hospital operations demo using synthetic data. It combines live bed occupancy, local policy search and daily reporting with seven-day forecasts for ten hospitals.
+
+See the [delivery review](docs/delivery-review.md) for verified pipelines, tool choices and remaining customer release gates.
+
+## Live desktop dashboard
+
+Follow the [local network guide](docs/live-network.md) for H01 through H10. A Python simulator sends admissions, transfers and discharges through Kafka to PostgreSQL. Staff can watch bed counts and acknowledge alerts in Next.js. Staff and patients can ask the local Ollama assistant questions using separate pgvector policy collections. The Windows task archives reconciled events in a separate Databricks Volume folder.
 
 ## Online dashboard
 
