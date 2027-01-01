@@ -8,6 +8,21 @@ Open the private Databricks app **careops360-network** and choose Admin, then Su
 
 The local Next.js screen streams bed changes. The hosted app shows the last successful batch. A report can be older than the ward events. Read the dates on the tables before comparing them.
 
+## Acceptance evidence
+
+| Check | Observed result |
+|---|---|
+| First admin release | 570 accepted PostgreSQL events and 234 admissions across H01 through H10 |
+| Repeat through the installed daily worker | 30 additional events, one new admission at each site. The deployed admin snapshot contained 244 admissions. H01 moved from 18 to 19. |
+| End-to-end check | Compared the active deployment ID and its release.json with the checked Gold results. All ten site rows and all 70 planning estimates matched. |
+| dbt on Databricks | Four views and three data tests passed on both runs. dbt Core 1.12.0 and dbt-databricks 1.13.2. |
+| Second ward training run | 410 examples, ten event-horizon estimates. The source has 600 accepted network events plus 11 earlier fixture events outside this topic. |
+| Ollama and pgvector | Indexed 80 approved passages with all-minilm. Qwen 2.5 0.5B returned an exact cited excerpt for staff and patients at all ten sites. The test covered two questions repeated across 20 accounts. |
+| Application tests | 61 Python tests and 65 subtests passed. The React checks covered admin, staff and patient views. |
+| Job timing | The installed Windows worker was invoked manually with the scheduled arguments. Completion took about 3 minutes 17 seconds. The next unattended trigger has not been observed. |
+
+The local assistant uses the two approved handbooks. The hosted assistant still uses the Databricks deployment. A passing sample does not establish answer quality on other questions.
+
 ## Trace a transaction
 
 ~~~mermaid

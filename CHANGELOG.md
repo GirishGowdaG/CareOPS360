@@ -1,5 +1,9 @@
 # CareOps 360 change history
 
+## 2027-01-01 | Submission evidence 03
+
+The installed Windows worker completed a second full publication. Verified the active app snapshot readback against all ten Gold rows and 70 planning estimates. Admissions rose from 234 to 244. Verified 80 approved pgvector passages and 20 cited answers with the two local Ollama models. The timed trigger and customer acceptance remain separate checks.
+
 ## 2027-01-01 | Ward integration 02
 
 Connected incremental PostgreSQL exports to Auto Loader, Delta Bronze and Silver, four dbt models, Databricks AI/BI and the hosted admin summary. Added synthetic shift CSV, equipment JSON and pharmacy REST sources, named site access, a grant audit and an additional movement forecast. H01 and H09 retain accuracy warnings and use a planning fallback. The first reconciliation found a local control query reading the wrong JSON level. Corrected it to read the original event and join the committed census. Confirmed 234 admissions across 570 accepted movements before publishing. The next ingestion reached 600 deliveries.
