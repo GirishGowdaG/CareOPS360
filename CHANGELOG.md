@@ -1,5 +1,9 @@
 # CareOps 360 change history
 
+## 2027-01-01 | Desktop report navigation 04
+
+The browser regression timed out because the local staff menu omitted four allowed reports. Restored Overview, Inventory, Labs and Forecast. The connected check now verifies that Claims is absent from the staff menu and a direct authenticated request returns 403. The earlier GitHub run failed at the published report browser check. Rebuilt the Next.js application and checked the updated test script locally.
+
 ## 2027-01-01 | Submission evidence 03
 
 The installed Windows worker completed a second full publication. Verified the active app snapshot readback against all ten Gold rows and 70 planning estimates. Admissions rose from 234 to 244. Verified 80 approved pgvector passages and 20 cited answers with the two local Ollama models. The timed trigger and customer acceptance remain separate checks.

@@ -24,8 +24,9 @@ const assert=require('node:assert/strict');
         if(view==='Revenue')await page.getByText('0.8',{exact:true}).waitFor();
       }
       if(role==='operations'){
-        await page.getByRole('button',{name:'Claims',exact:true}).click();
-        await page.getByText('Your role cannot open this view.').waitFor();
+        assert.equal(await page.getByRole('button',{name:'Claims',exact:true}).count(),0);
+        const denied=await page.request.get('http://127.0.0.1:3000/v1/claims');
+        assert.equal(denied.status(),403);
       }
       await page.getByRole('button',{name:'Sign out'}).click();
       await page.getByLabel('Username').waitFor();
